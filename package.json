@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "setup-wallet": "tsx agent/setup-wallet.mts",
+    "quote": "tsx agent/quote.mts"
   },
   "dependencies": {
     "@altananetwork/sdk": "^1.2.0",
