@@ -1,10 +1,15 @@
-// Read-only: prints live Textile FX rates for the payroll corridors. No funds needed.
+// Read-only: prints live Textile FX rates for every supported currency. No funds needed.
+//   npm run quote            ($10 each)
+//   npm run quote -- 25      ($25 each)
+import { LOCAL_SYMBOLS, TOKENS } from "./constants";
 import { describe, preview } from "./textile";
 
-for (const buy of ["wBRL", "wMXN"] as const) {
+const amount = process.argv[2] ?? "10";
+for (const sym of LOCAL_SYMBOLS) {
+  const label = `${TOKENS[sym].flag} ${TOKENS[sym].country}`.padEnd(14);
   try {
-    console.log(describe(await preview("USDT", buy, "10"), "USDT", buy));
+    console.log(label, describe(await preview("USDT", sym, amount), "USDT", sym));
   } catch (e) {
-    console.log(`USDT -> ${buy}: ${(e as Error).message}`);
+    console.log(label, (e as Error).message);
   }
 }

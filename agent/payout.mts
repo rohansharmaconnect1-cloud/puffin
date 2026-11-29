@@ -7,7 +7,7 @@
 import { parseArgs } from "node:util";
 import { encodeFunctionData, erc20Abi, formatUnits, isAddress, parseUnits, type Address } from "viem";
 import { verifyTx } from "@celo/attribution-tags";
-import { EXPLORER, TOKENS, type TokenSymbol } from "./constants";
+import { EXPLORER, LOCAL_SYMBOLS, TOKENS, type TokenSymbol } from "./constants";
 import { ATTRIBUTION_CODE, agent, allowance, balanceOf, publicClient, walletClient } from "./chain";
 import { describe, firmQuote, planExecution, preview, submitTxHash } from "./textile";
 
@@ -27,7 +27,7 @@ const amount = values.amount ?? "";
 const currency = values.currency as TokenSymbol;
 if (!to || !isAddress(to)) throw new Error("--to must be a wallet address");
 if (to.toLowerCase() === agent.address.toLowerCase()) throw new Error("Refusing to pay the agent itself");
-if (!(currency in TOKENS) || currency === "USDT") throw new Error("--currency must be wBRL or wMXN");
+if (!(currency in TOKENS) || currency === "USDT") throw new Error(`--currency must be one of: ${LOCAL_SYMBOLS.join(", ")}`);
 const usd = Number(amount);
 if (!(usd >= 1 && usd <= MAX_PER_PAYMENT_USD)) throw new Error(`--amount must be between 1 and ${MAX_PER_PAYMENT_USD} USD₮`);
 
