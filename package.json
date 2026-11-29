@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "setup-wallet": "tsx agent/setup-wallet.mts",
-    "quote": "tsx agent/quote.mts"
+    "quote": "tsx agent/quote.mts",
+    "payout": "tsx agent/payout.mts"
   },
   "dependencies": {
     "@altananetwork/sdk": "^1.2.0",
