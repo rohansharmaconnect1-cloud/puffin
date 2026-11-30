@@ -13,12 +13,11 @@ const COUNTRIES = ["br", "mx", "ar", "co", "ng", "id"];
 
 export default function Home() {
   return (
-    <main className="overflow-x-clip">
+    <main className="overflow-x-clip bg-[var(--page)] p-2 md:p-2.5">
       <Header />
 
-      {/* Hero: a white rounded box sitting in a thin grey frame */}
-      <div className="bg-[#eceef2] p-2 md:p-2.5">
-      <div className="sq bg-white shadow-[0_0_0_1px_rgba(10,10,11,0.05)]" style={{ ["--r" as string]: "28px" }}>
+      {/* Hero: a white rounded box on the grey page */}
+      <Box>
       <section id="send" className="mx-auto max-w-[1200px] px-6 pt-32 md:pt-40 pb-20 md:pb-28 grid lg:grid-cols-[1fr_440px] gap-14 lg:gap-20 items-center">
         <div>
           <div className="rise badge" aria-label="Live on Celo">
@@ -58,10 +57,9 @@ export default function Home() {
           </dl>
         </div>
       </section>
-      </div>
-      </div>
+      </Box>
 
-      {/* How it works */}
+      {/* How it works (on grey) */}
       <section id="how">
         <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32">
           <Reveal>
@@ -73,7 +71,7 @@ export default function Home() {
           <div className="mt-10 grid md:grid-cols-3 gap-12 md:gap-10">
             {STEPS.map((s, i) => (
               <Reveal key={s.n} delay={150 + i * 90}>
-                <div className="text-[56px] font-light tracking-[-0.05em] text-faint leading-none">{s.n}</div>
+                <div className="text-[56px] font-light tracking-[-0.05em] text-[#a6a9b3] leading-none">{s.n}</div>
                 <h3 className="mt-6 text-[21px] title">{s.title}</h3>
                 <p className="mt-3 text-[16px] leading-relaxed text-muted max-w-[320px]">{s.body}</p>
               </Reveal>
@@ -82,8 +80,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Rates */}
-      <section id="rates" className="border-t border-line bg-soft/60">
+      {/* Rates (white box) */}
+      <Box>
+      <section id="rates">
         <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32 grid lg:grid-cols-[1fr_1.3fr] gap-14">
           <Reveal>
             <SectionTitle eyebrow="Live rates" title="What $1 gets them, right now." />
@@ -97,9 +96,10 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
+      </Box>
 
-      {/* Proof */}
-      <section id="proof" className="border-t border-line">
+      {/* Proof (on grey) */}
+      <section id="proof">
         <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32 grid lg:grid-cols-2 gap-16 items-center">
           <Reveal>
             <SectionTitle eyebrow="Proof" title="Every payment leaves a receipt." />
@@ -134,8 +134,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section id="faq" className="border-t border-line">
+      {/* FAQ (white box) */}
+      <Box>
+      <section id="faq">
         <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32 grid lg:grid-cols-[1fr_1.3fr] gap-14">
           <Reveal>
             <SectionTitle eyebrow="FAQ" title="Good questions." />
@@ -158,9 +159,10 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
+      </Box>
 
-      {/* Closing */}
-      <section className="border-t border-line">
+      {/* Closing (on grey) */}
+      <section>
         <Reveal className="mx-auto max-w-[1200px] px-6 py-28 md:py-36 flex flex-col items-center text-center">
           <h2 className="display text-[44px] md:text-[64px]">Send your first payment.</h2>
           <p className="mt-5 text-[18px] text-muted">One dollar is enough to try it.</p>
@@ -170,13 +172,22 @@ export default function Home() {
         </Reveal>
       </section>
 
-      <footer className="border-t border-line">
+      <footer className="border-t border-black/5">
         <div className="mx-auto max-w-[1200px] px-6 py-10 flex flex-col md:flex-row gap-4 md:items-center justify-between text-[14px] text-muted">
           <Wordmark size={18} />
           <span>Built on Celo · Rates by Textile FX · Agent #{AGENT_ID}</span>
         </div>
       </footer>
     </main>
+  );
+}
+
+// A white, very rounded box that sits on the grey page.
+function Box({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="sq bg-white my-2 md:my-2.5 first:mt-0 shadow-[0_0_0_1px_rgba(10,10,11,0.04)]" style={{ ["--r" as string]: "44px" }}>
+      {children}
+    </div>
   );
 }
 

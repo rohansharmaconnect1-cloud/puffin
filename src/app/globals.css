@@ -7,6 +7,7 @@
   --faint: #b9b9be;
   --line: rgba(10, 10, 11, 0.08);
   --soft: #f5f5f6;
+  --page: #e5e7ec;
   --puffin: #2853c9;
   --puffin-soft: #e7eefc;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -25,7 +26,7 @@
 }
 
 html {
-  background: var(--bg);
+  background: var(--page);
   color: var(--ink);
   scroll-behavior: smooth;
   scroll-padding-top: 96px;
