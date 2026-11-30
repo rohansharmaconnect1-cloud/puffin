@@ -130,6 +130,15 @@ body {
   background: #fff;
   box-shadow: 0 0 0 1px var(--line), 0 0 0 4px var(--puffin-soft);
 }
+/* Amount outside the allowed range */
+.field-error,
+.field-error:focus-within {
+  background: #fdf3f3;
+  box-shadow: 0 0 0 1px #f1c6c6;
+}
+.field-error:focus-within {
+  box-shadow: 0 0 0 1px #eab4b4, 0 0 0 4px #fbe5e5;
+}
 .field-label {
   font-size: 13px;
   color: var(--muted);

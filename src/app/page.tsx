@@ -59,7 +59,6 @@ export default function Home({ searchParams }: PageProps<"/">) {
                 <path d="M12 5v14M6 13l6 6 6-6" />
               </svg>
             </span>
-            <span className="text-[13px] text-muted">Real payments, from $1</span>
           </div>
           <Suspense fallback={<PayCard />}>
             <LinkedPayCard searchParams={searchParams} />

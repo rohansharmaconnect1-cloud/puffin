@@ -73,9 +73,14 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
   const usd = Number(amount);
   const ok = usd >= 1 && quote?.status === "ok" ? (quote as Extract<Quote, { status: "ok" }>) : null;
   const receiveText = ok ? fmt(ok.receive, decimals) : "0";
+  const min = cfg?.min ?? 1;
+  const max = cfg?.max ?? 25;
+  // Typed something outside the allowed range: the field turns red and sending is blocked.
+  const outOfRange = amount !== "" && !(usd >= min && usd <= max);
 
   const blocker = useMemo(() => {
     if (!cfg) return "Loading…";
+    if (outOfRange) return `Enter $${min} to $${max}`;
     if (!getProvider()) return "no-wallet";
     if (!account) return null;
     if (!(usd >= cfg.min && usd <= cfg.max)) return `Send $${cfg.min}–$${cfg.max}`;
@@ -84,7 +89,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
     if (recipient.toLowerCase() === account.toLowerCase()) return "Use someone else's address";
     if (balance !== null && balance < usd) return "Not enough USD₮";
     return null;
-  }, [cfg, account, usd, quote, meta, recipient, balance]);
+  }, [cfg, outOfRange, min, max, account, usd, quote, meta, recipient, balance]);
 
   async function onPrimary() {
     if (!cfg) return;
@@ -135,9 +140,11 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
         ? "Sending dollars…"
         : phase === "converting"
           ? `Converting to ${meta?.currency}…`
-          : !account
-            ? "Connect wallet"
-            : blocker ?? `Send $${fmt(usd)}`;
+          : outOfRange
+            ? `Enter $${min} to $${max}`
+            : !account
+              ? "Connect wallet"
+              : blocker ?? `Send $${fmt(usd)}`;
 
   if (phase === "done" && result && cfg) {
     return (
@@ -176,7 +183,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
   return (
     <Shell>
       {/* You send */}
-      <div className="field" onClick={() => inputRef.current?.focus()}>
+      <div className={`field ${outOfRange ? "field-error" : ""}`} onClick={() => inputRef.current?.focus()}>
         <div className="field-label">You send</div>
         <div className="flex items-center justify-between gap-3">
           <div className="relative flex-1 min-w-0 amount cursor-text">
@@ -202,10 +209,13 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
             USD₮
           </div>
         </div>
-        {account && balance !== null && (
-          <div className="field-foot">
-            Balance ${fmt(balance)}
+        {outOfRange ? (
+          <div className="field-foot text-[#d14343] fade-in">
+            {usd < min ? `The minimum is $${min}` : `The most you can send right now is $${max}`}
           </div>
+        ) : (
+          account &&
+          balance !== null && <div className="field-foot">Balance ${fmt(balance)}</div>
         )}
       </div>
 
@@ -290,7 +300,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
       ) : (
         <button
           className="btn btn-primary mt-3"
-          disabled={busy || (!!account && !!blocker)}
+          disabled={busy || outOfRange || (!!account && !!blocker)}
           onClick={onPrimary}
         >
           {busy && <span className="spinner" />}
