@@ -7,6 +7,7 @@ import { LOCAL_SYMBOLS, TOKENS, type LocalSymbol } from "../../agent/constants";
 import { Rates } from "@/components/Rates";
 import { Reveal } from "@/components/Reveal";
 import { Safety } from "@/components/Safety";
+import { AsciiRail } from "@/components/AsciiRail";
 import { Suspense } from "react";
 
 const AGENT_ID = 10183;
@@ -52,8 +53,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
 
         <div className="rise flex flex-col items-center lg:items-end" style={{ animationDelay: "200ms" }}>
           <div className="w-full max-w-[440px] mb-3 flex items-center justify-between">
-            <span className="try-tag">
-              <span className="live-dot" />
+            <span className="inline-flex items-center gap-1.5 pl-1 text-[13px] font-medium">
               Try it here
               <svg className="try-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M12 5v14M6 13l6 6 6-6" />
@@ -79,7 +79,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
             <SectionTitle eyebrow="How it works" title="Three steps, about ten seconds." />
           </Reveal>
           <Reveal delay={100} className="mt-16">
-            <div className="rail" />
+            <AsciiRail />
           </Reveal>
           <div className="mt-10 grid md:grid-cols-3 gap-12 md:gap-10">
             {STEPS.map((s, i) => (
@@ -125,10 +125,10 @@ export default function Home({ searchParams }: PageProps<"/">) {
 
       {/* Closing */}
       <section className="border-t border-line">
-        <Reveal className="mx-auto max-w-[1200px] px-6 py-28 md:py-36 flex flex-col items-center text-center">
-          <h2 className="display text-[44px] md:text-[64px]">Try it with one dollar.</h2>
-          <p className="mt-5 text-[18px] text-muted">It takes about ten seconds.</p>
-          <a href="#send" className="btn mt-9 h-12 px-7 rounded-full text-[16px] grid place-items-center">
+        <Reveal className="mx-auto max-w-[1200px] px-6 py-20 md:py-24 flex flex-col items-center text-center">
+          <h2 className="title text-[32px] md:text-[40px]">Try it with one dollar.</h2>
+          <p className="mt-2 text-[16px] text-muted">It takes about ten seconds.</p>
+          <a href="#send" className="btn mt-6 h-11 px-6 rounded-full text-[15px] grid place-items-center">
             Send money
           </a>
         </Reveal>

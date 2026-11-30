@@ -93,13 +93,6 @@ body {
   }
 }
 
-/* Framer-style hatched divider strip */
-.hatch {
-  height: 26px;
-  border-bottom: 1px solid var(--line);
-  background-image: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 4px);
-}
-
 /* Continuous ("Apple") corners: the straight edge eases into the curve instead of meeting
    a circular arc. Browsers with corner-shape get a squircle; others fall back to a radius. */
 .sq {
@@ -424,20 +417,7 @@ button.pill:active {
   filter: blur(0);
 }
 
-/* "Try it here" tag above the pay box */
-.try-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 30px;
-  padding: 0 12px 0 11px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--line);
-}
+/* "Try it here" arrow above the pay box */
 .try-arrow {
   color: var(--muted);
   animation: nudge 2.4s var(--ease) infinite;
@@ -460,32 +440,6 @@ button.pill:active {
   opacity: 0.9;
 }
 
-/* The moving dot on the how-it-works rail */
-.rail {
-  position: relative;
-  height: 1px;
-  background: var(--line);
-  overflow: hidden;
-}
-.rail::after {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 80px;
-  height: 3px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, transparent, var(--puffin), transparent);
-  animation: travel 3.2s var(--ease) infinite;
-}
-@keyframes travel {
-  from {
-    transform: translateX(-80px);
-  }
-  to {
-    transform: translateX(1200px);
-  }
-}
 .live-dot {
   position: relative;
   flex: none;

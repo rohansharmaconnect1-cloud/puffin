@@ -42,7 +42,6 @@ const CELLS = [
 export function Safety() {
   return (
     <section id="proof" className="border-t border-line">
-      <div className="hatch" />
       <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32">
         <Reveal className="flex flex-col items-center text-center">
           <span className="badge">
@@ -72,7 +71,6 @@ export function Safety() {
           </div>
         </Reveal>
       </div>
-      <div className="hatch" />
     </section>
   );
 }
