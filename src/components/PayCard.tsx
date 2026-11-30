@@ -43,10 +43,7 @@ export function PayCard() {
   // Live, debounced quote whenever the amount or currency changes.
   useEffect(() => {
     const usd = Number(amount);
-    if (!(usd >= 1)) {
-      setQuote(null);
-      return;
-    }
+    if (!(usd >= 1)) return;
     const ctrl = new AbortController();
     const t = setTimeout(() => {
       fetch(`/api/quote?amount=${usd}&currency=${currency}`, { signal: ctrl.signal })
@@ -68,7 +65,7 @@ export function PayCard() {
   const meta = cfg?.currencies.find((c) => c.symbol === currency);
   const decimals = meta?.currency === "IDR" ? 0 : 2;
   const usd = Number(amount);
-  const ok = quote?.status === "ok" ? (quote as Extract<Quote, { status: "ok" }>) : null;
+  const ok = usd >= 1 && quote?.status === "ok" ? (quote as Extract<Quote, { status: "ok" }>) : null;
   const receiveText = ok ? fmt(ok.receive, decimals) : "0";
 
   const blocker = useMemo(() => {
@@ -144,13 +141,13 @@ export function PayCard() {
             ✓
           </div>
           <p className="text-muted text-[15px]">Delivered to {short(recipient)}</p>
-          <div className="text-[44px] leading-none font-semibold tracking-tight">
+          <div className="text-[44px] leading-none font-medium tracking-[-0.045em]">
             <AnimatedNumber value={`${fmt(Number(result.received), decimals)} ${meta?.currency}`} />
           </div>
           <p className="text-muted text-[15px]">from ${fmt(usd)} · in seconds</p>
-          <div className="flex gap-2 mt-3 font-mono text-[12px] uppercase">
-            <a className="chip" href={`/r/${result.id}`}>Receipt</a>
-            <a className="chip" target="_blank" href={`${cfg.explorer}/tx/${result.payoutHash}`}>Celoscan ↗</a>
+          <div className="flex gap-2 mt-4">
+            <a className="link-chip" href={`/r/${result.id}`}>Receipt</a>
+            <a className="link-chip" target="_blank" href={`${cfg.explorer}/tx/${result.payoutHash}`}>Celoscan ↗</a>
           </div>
         </div>
         <button className="btn-secondary" onClick={() => { setPhase("idle"); setResult(null); }}>
@@ -166,7 +163,7 @@ export function PayCard() {
       <div className="field" onClick={() => inputRef.current?.focus()}>
         <div className="field-label">You send</div>
         <div className="flex items-center justify-between gap-3">
-          <div className="relative flex-1 min-w-0 text-[40px] leading-[1.1] font-semibold tracking-tight cursor-text">
+          <div className="relative flex-1 min-w-0 amount cursor-text">
             <span className={amount ? "" : "text-faint"}>$</span>
             <AnimatedNumber value={amount || "0"} className={amount ? "" : "text-faint"} />
             {focused && <span className="caret" />}
@@ -185,7 +182,7 @@ export function PayCard() {
             />
           </div>
           <div className="pill shrink-0">
-            <span className="size-5 rounded-full bg-[#26A17B] text-white text-[11px] grid place-items-center font-bold">₮</span>
+            <span className="size-6 rounded-full bg-[#26A17B] text-white text-[12px] grid place-items-center font-semibold">₮</span>
             USD₮
           </div>
         </div>
@@ -197,21 +194,21 @@ export function PayCard() {
       </div>
 
       <div className="relative h-2">
-        <div className="swap-dot">↓</div>
+        <div className="swap-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg></div>
       </div>
 
       {/* They receive */}
       <div className="field">
         <div className="field-label">They receive</div>
         <div className="flex items-center justify-between gap-3">
-          <div className="flex-1 min-w-0 text-[40px] leading-[1.1] font-semibold tracking-tight truncate">
+          <div className="flex-1 min-w-0 amount truncate">
             <AnimatedNumber value={receiveText} className={ok ? "" : "text-faint"} />
           </div>
           <div className="relative shrink-0">
             <button className="pill" onClick={() => setMenuOpen((o) => !o)} aria-haspopup="listbox">
               <Flag iso={meta?.iso} size={22} />
               {meta?.currency ?? "BRL"}
-              <span className="text-faint">▾</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="text-faint"><path d="M6 9l6 6 6-6" /></svg>
             </button>
             {menuOpen && cfg && (
               <div className="menu sq" style={{ ["--r" as string]: "20px" }} role="listbox">
@@ -264,12 +261,12 @@ export function PayCard() {
       </label>
 
       {blocker === "no-wallet" ? (
-        <a className="btn-primary mt-3" href="https://rabby.io" target="_blank">
+        <a className="btn btn-primary mt-3" href="https://rabby.io" target="_blank">
           Get a wallet to send
         </a>
       ) : (
         <button
-          className="btn-primary mt-3"
+          className="btn btn-primary mt-3"
           disabled={busy || (!!account && !!blocker)}
           onClick={onPrimary}
         >
@@ -284,7 +281,7 @@ export function PayCard() {
         </p>
       )}
       {account && (
-        <p className="mt-3 text-center font-mono text-[11px] uppercase tracking-wider text-faint">
+        <p className="mt-3 text-center text-[12px] text-faint">
           {short(account)} · Celo
         </p>
       )}

@@ -2,13 +2,14 @@
 
 :root {
   --bg: #ffffff;
-  --ink: #0b0b0c;
-  --muted: #6e6e73;
-  --faint: #b4b4b9;
-  --line: rgba(11, 11, 12, 0.08);
-  --soft: #f4f4f5;
+  --ink: #0a0a0b;
+  --muted: #707076;
+  --faint: #b9b9be;
+  --line: rgba(10, 10, 11, 0.08);
+  --soft: #f5f5f6;
   --puffin: #2f5fe0;
   --puffin-soft: #eef3ff;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
@@ -19,21 +20,42 @@
   --color-soft: var(--soft);
   --color-puffin: var(--puffin);
   --color-puffin-soft: var(--puffin-soft);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
 html {
   background: var(--bg);
   color: var(--ink);
+  scroll-behavior: smooth;
 }
 body {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 ::selection {
   background: var(--puffin-soft);
   color: var(--ink);
+}
+
+.display {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.title {
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.eyebrow {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0;
 }
 
 /* Continuous ("Apple") corners: the straight edge eases into the curve instead of meeting
@@ -51,17 +73,17 @@ body {
 .card-shadow {
   box-shadow:
     0 0 0 1px var(--line),
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 12px 40px -12px rgba(0, 0, 0, 0.12);
+    0 2px 4px rgba(0, 0, 0, 0.03),
+    0 24px 60px -24px rgba(10, 20, 60, 0.18);
 }
 
 /* Pay card parts */
 .field {
-  --r: 22px;
+  --r: 20px;
   background: var(--soft);
   padding: 16px 18px;
   border-radius: var(--r);
-  transition: background 0.2s ease;
+  transition: background 0.25s var(--ease), box-shadow 0.25s var(--ease);
 }
 @supports (corner-shape: squircle) {
   .field {
@@ -70,17 +92,24 @@ body {
   }
 }
 .field:focus-within {
-  background: #efeff1;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line), 0 0 0 4px var(--puffin-soft);
 }
 .field-label {
   font-size: 13px;
   color: var(--muted);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 .field-foot {
-  margin-top: 8px;
+  margin-top: 6px;
   font-size: 13px;
   color: var(--muted);
+}
+.amount {
+  font-size: 44px;
+  line-height: 1.1;
+  font-weight: 450;
+  letter-spacing: -0.04em;
 }
 .pill {
   display: inline-flex;
@@ -90,10 +119,13 @@ body {
   padding: 0 14px 0 8px;
   border-radius: 999px;
   background: #fff;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 15px;
   box-shadow: 0 0 0 1px var(--line);
-  transition: transform 0.15s ease;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+button.pill:hover {
+  box-shadow: 0 0 0 1px rgba(10, 10, 11, 0.16);
 }
 button.pill:active {
   transform: scale(0.97);
@@ -103,15 +135,14 @@ button.pill:active {
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   border-radius: 12px;
   background: #fff;
   border: 4px solid #fff;
   box-shadow: 0 0 0 1px var(--line);
-  font-size: 14px;
   color: var(--muted);
   z-index: 1;
 }
@@ -119,27 +150,51 @@ button.pill:active {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
-  width: 240px;
+  width: 248px;
   background: #fff;
   padding: 6px;
   z-index: 10;
   box-shadow:
     0 0 0 1px var(--line),
-    0 16px 48px -12px rgba(0, 0, 0, 0.2);
-  animation: pop 0.16s ease-out;
+    0 20px 50px -16px rgba(10, 20, 60, 0.25);
+  transform-origin: top right;
+  animation: pop 0.22s var(--ease);
 }
 .menu-item {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 10px 10px;
+  padding: 10px;
   border-radius: 12px;
   font-size: 15px;
+  transition: background 0.15s ease;
 }
 .menu-item:hover,
 .menu-item[aria-selected="true"] {
   background: var(--soft);
+}
+/* Periwinkle buttons with a crisp hairline highlight along the top edge. */
+.btn {
+  background: #c1c8e4;
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25),
+    0 0 0 1px rgba(40, 52, 110, 0.14),
+    0 1px 2px rgba(40, 52, 110, 0.12);
+  transition:
+    transform 0.2s var(--ease),
+    background 0.25s var(--ease),
+    color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.btn:hover:not(:disabled) {
+  background: #b5bde0;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 .btn-primary {
   display: flex;
@@ -149,90 +204,66 @@ button.pill:active {
   width: 100%;
   height: 56px;
   border-radius: 999px;
-  background: var(--ink);
-  color: #fff;
-  font-weight: 600;
-  font-size: 17px;
-  transition:
-    transform 0.15s ease,
-    opacity 0.2s ease,
-    background 0.2s ease;
-}
-.btn-primary:hover:not(:disabled) {
-  background: #222226;
-}
-.btn-primary:active:not(:disabled) {
-  transform: scale(0.985);
+  font-size: 16px;
 }
 .btn-primary:disabled {
   background: var(--soft);
   color: var(--muted);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px var(--line);
 }
 .btn-secondary {
   width: 100%;
   height: 52px;
   border-radius: 999px;
   background: var(--soft);
-  font-weight: 600;
+  font-weight: 500;
 }
-.chip {
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: var(--soft);
-  letter-spacing: 0.04em;
-}
-.chip:hover {
-  background: #ebebed;
-}
-.tag {
+.link-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
   border-radius: 999px;
+  font-size: 14px;
   box-shadow: 0 0 0 1px var(--line);
-  font-family: var(--font-geist-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
+  transition: background 0.2s ease;
 }
-.tag-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 99px;
-  background: var(--puffin);
-}
-.hatch {
-  height: 28px;
-  border-block: 1px solid var(--line);
-  background-image: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 4px);
+.link-chip:hover {
+  background: var(--soft);
 }
 
 /* Motion */
+/* New digits appear in place: no vertical motion. Width grows from zero so the digits after
+   it slide right smoothly, while the digit itself fades up out of a soft blur. */
 .digit-in {
   display: inline-block;
-  animation: digit-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  overflow: hidden;
+  vertical-align: bottom;
+  animation: digit-in 0.34s var(--ease) both;
 }
 @keyframes digit-in {
   from {
+    max-width: 0;
     opacity: 0;
-    filter: blur(6px);
-    transform: translateY(0.12em);
+    filter: blur(5px);
+  }
+  60% {
+    opacity: 1;
   }
   to {
+    max-width: 1em;
     opacity: 1;
     filter: blur(0);
-    transform: none;
   }
 }
 .fade-in {
-  animation: fade-in 0.24s ease-out both;
+  animation: fade-in 0.3s var(--ease) both;
 }
 @keyframes fade-in {
   from {
     opacity: 0;
-    filter: blur(3px);
+    filter: blur(4px);
   }
   to {
     opacity: 1;
@@ -242,22 +273,24 @@ button.pill:active {
 @keyframes pop {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+    transform: translateY(-6px) scale(0.97);
+    filter: blur(2px);
   }
   to {
     opacity: 1;
     transform: none;
+    filter: blur(0);
   }
 }
 .caret {
   display: inline-block;
   width: 2px;
-  height: 0.9em;
-  margin-left: 2px;
-  translate: 0 0.12em;
+  height: 0.85em;
+  margin-left: 3px;
+  translate: 0 0.14em;
   background: var(--puffin);
   border-radius: 2px;
-  animation: blink 1s steps(1) infinite;
+  animation: blink 1.05s steps(1) infinite;
 }
 @keyframes blink {
   50% {
@@ -277,14 +310,16 @@ button.pill:active {
     rotate: 360deg;
   }
 }
-.reveal {
-  animation: reveal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+/* Load-in and scroll reveal: soft rise out of a blur */
+.rise {
+  animation: rise 0.9s var(--ease) both;
 }
-@keyframes reveal {
+@keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
-    filter: blur(6px);
+    transform: translateY(18px);
+    filter: blur(8px);
   }
   to {
     opacity: 1;
@@ -292,11 +327,84 @@ button.pill:active {
     filter: blur(0);
   }
 }
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  filter: blur(8px);
+  transition:
+    opacity 0.9s var(--ease),
+    transform 0.9s var(--ease),
+    filter 0.9s var(--ease);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+/* The moving dot on the how-it-works rail */
+.rail {
+  position: relative;
+  height: 1px;
+  background: var(--line);
+  overflow: hidden;
+}
+.rail::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 80px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--puffin), transparent);
+  animation: travel 3.2s var(--ease) infinite;
+}
+@keyframes travel {
+  from {
+    transform: translateX(-80px);
+  }
+  to {
+    transform: translateX(1200px);
+  }
+}
+.live-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--puffin);
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 99px;
+  background: var(--puffin);
+  animation: ping 2s var(--ease) infinite;
+}
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
 }

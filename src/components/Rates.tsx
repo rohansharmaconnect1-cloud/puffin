@@ -15,27 +15,28 @@ export function Rates() {
   }, []);
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 border-l border-t border-line">
+    <div className="sq bg-white card-shadow p-2" style={{ ["--r" as string]: "26px" }}>
       {(rates ?? Array.from({ length: 6 }, () => null)).map((r, i) => (
-        <div key={r?.symbol ?? i} className="border-r border-b border-line p-6 md:p-8 min-h-[150px] flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <Flag iso={r?.iso} size={32} />
-            <span className="font-mono text-[11px] tracking-[0.08em] uppercase text-muted flex items-center gap-1.5">
-              <span className={`size-1.5 rounded-full ${r?.rate ? "bg-puffin" : "bg-faint"}`} />
-              {r ? (r.rate ? "Live" : "Waiting for traders") : "…"}
-            </span>
+        <div
+          key={r?.symbol ?? i}
+          className="flex items-center gap-4 px-4 py-4 rounded-2xl transition-colors duration-200 hover:bg-soft"
+        >
+          <Flag iso={r?.iso} size={30} />
+          <div className="flex-1 min-w-0">
+            <div className="text-[16px] font-medium tracking-[-0.02em]">{r?.country ?? " "}</div>
+            <div className="text-[13px] text-muted">{r?.currency ?? " "}</div>
           </div>
-          <div>
-            <div className="text-[15px] text-muted">{r?.country ?? " "}</div>
-            <div className="text-[22px] md:text-[26px] font-semibold tracking-tight">
+          <div className="text-right">
+            <div className="text-[18px] font-medium tracking-[-0.03em] tabular-nums">
               {r?.rate ? (
-                <>
-                  $1 = <AnimatedNumber value={r.rate.toLocaleString("en-US", { maximumFractionDigits: r.rate > 100 ? 0 : 2 })} />{" "}
-                  {r.currency}
-                </>
+                <AnimatedNumber value={r.rate.toLocaleString("en-US", { maximumFractionDigits: r.rate > 100 ? 0 : 2 })} />
               ) : (
-                <span className="text-faint">{r ? `— ${r.currency}` : " "}</span>
+                <span className="text-faint">—</span>
               )}
+            </div>
+            <div className="text-[12px] text-muted flex items-center justify-end gap-1.5">
+              <span className={`size-1.5 rounded-full ${r?.rate ? "bg-puffin" : "bg-faint"}`} />
+              {r ? (r.rate ? "Live" : "No traders yet") : "Loading"}
             </div>
           </div>
         </div>

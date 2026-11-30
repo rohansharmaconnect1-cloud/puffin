@@ -4,7 +4,7 @@ export function Flag({ iso, size = 20 }: { iso?: string; size?: number }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`https://flagcdn.com/w80/${iso}.png`}
+      src={`https://hatscripts.github.io/circle-flags/flags/${iso}.svg`}
       alt=""
       width={size}
       height={size}
