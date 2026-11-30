@@ -73,7 +73,7 @@ export function PayCard() {
     if (!getProvider()) return "no-wallet";
     if (!account) return null;
     if (!(usd >= cfg.min && usd <= cfg.max)) return `Send $${cfg.min}–$${cfg.max}`;
-    if (quote && quote.status !== "ok") return `No ${meta?.currency} traders online — try soon`;
+    if (quote && quote.status !== "ok") return `${meta?.currency} is unavailable right now`;
     if (!isAddress(recipient)) return "Enter their wallet address";
     if (recipient.toLowerCase() === account.toLowerCase()) return "Use someone else's address";
     if (balance !== null && balance < usd) return "Not enough USD₮";
@@ -241,9 +241,9 @@ export function PayCard() {
               <AnimatedNumber value={ok.fee.toFixed(3)} />
             </>
           ) : quote && quote.status !== "ok" && usd >= 1 ? (
-            <span>No {meta?.currency} traders online right now</span>
+            <span>{meta?.currency} is unavailable right now. Try again in a few minutes.</span>
           ) : (
-            <span>Live rate from Textile FX</span>
+            <span>Live exchange rate</span>
           )}
         </div>
       </div>
@@ -277,7 +277,7 @@ export function PayCard() {
 
       {(phase === "error" || phase === "refunded") && (
         <p className="mt-3 text-center text-[14px] text-muted fade-in">
-          {phase === "refunded" ? "Couldn't convert right now, so your dollars were sent back." : message}
+          {phase === "refunded" ? "We couldn't complete this one, so your dollars were sent back." : message}
         </p>
       )}
       {account && (

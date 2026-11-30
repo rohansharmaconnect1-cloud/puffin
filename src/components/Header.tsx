@@ -14,7 +14,7 @@ export function Wordmark({ size = 21 }: { size?: number }) {
 const LINKS = [
   ["#how", "How it works"],
   ["#rates", "Rates"],
-  ["#proof", "Proof"],
+  ["#proof", "Safety"],
   ["#faq", "FAQ"],
 ] as const;
 

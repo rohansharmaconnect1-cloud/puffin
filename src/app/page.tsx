@@ -1,3 +1,4 @@
+import { Faq } from "@/components/Faq";
 import { Flag } from "@/components/Flag";
 import { Header, Wordmark } from "@/components/Header";
 import { PayCard } from "@/components/PayCard";
@@ -13,12 +14,14 @@ const COUNTRIES = ["br", "mx", "ar", "co", "ng", "id"];
 
 export default function Home() {
   return (
-    <main className="overflow-x-clip bg-[var(--page)] p-2 md:p-2.5">
+    <main className="overflow-x-clip bg-white">
       <Header />
 
-      {/* Hero: a white rounded box on the grey page */}
-      <Box>
-      <section id="send" className="mx-auto max-w-[1200px] px-6 pt-32 md:pt-40 pb-20 md:pb-28 grid lg:grid-cols-[1fr_440px] gap-14 lg:gap-20 items-center">
+      {/* Hero */}
+      <section
+        id="send"
+        className="mx-auto max-w-[1200px] px-6 pt-32 md:pt-40 pb-20 md:pb-28 grid lg:grid-cols-[1fr_440px] gap-14 lg:gap-20 items-center"
+      >
         <div>
           <div className="rise badge" aria-label="Live on Celo">
             <span className="live-dot" />
@@ -31,9 +34,8 @@ export default function Home() {
             <br />
             <span className="text-muted">in their own money.</span>
           </h1>
-          <p className="rise mt-7 max-w-[470px] text-[19px] leading-[1.5] text-muted" style={{ animationDelay: "160ms" }}>
-            You send dollars. Puffin&apos;s agent converts them at the live market rate and delivers reais, pesos, naira or
-            rupiah straight to their wallet in seconds.
+          <p className="rise mt-7 max-w-[460px] text-[19px] leading-[1.5] text-muted" style={{ animationDelay: "160ms" }}>
+            Send dollars from your crypto wallet. A few seconds later, they get reais, pesos, naira or rupiah in theirs.
           </p>
 
           <div className="rise mt-9 flex items-center gap-3" style={{ animationDelay: "240ms" }}>
@@ -57,13 +59,12 @@ export default function Home() {
           </dl>
         </div>
       </section>
-      </Box>
 
-      {/* How it works (on grey) */}
-      <section id="how">
+      {/* How it works */}
+      <section id="how" className="border-t border-line">
         <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32">
           <Reveal>
-            <SectionTitle eyebrow="How it works" title="How a payment moves." />
+            <SectionTitle eyebrow="How it works" title="Three steps, about ten seconds." />
           </Reveal>
           <Reveal delay={100} className="mt-16">
             <div className="rail" />
@@ -71,7 +72,7 @@ export default function Home() {
           <div className="mt-10 grid md:grid-cols-3 gap-12 md:gap-10">
             {STEPS.map((s, i) => (
               <Reveal key={s.n} delay={150 + i * 90}>
-                <div className="text-[56px] font-light tracking-[-0.05em] text-[#a6a9b3] leading-none">{s.n}</div>
+                <div className="text-[56px] font-light tracking-[-0.05em] text-faint leading-none">{s.n}</div>
                 <h3 className="mt-6 text-[21px] title">{s.title}</h3>
                 <p className="mt-3 text-[16px] leading-relaxed text-muted max-w-[320px]">{s.body}</p>
               </Reveal>
@@ -80,15 +81,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Rates (white box) */}
-      <Box>
-      <section id="rates">
+      {/* Rates */}
+      <section id="rates" className="border-t border-line">
         <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32 grid lg:grid-cols-[1fr_1.3fr] gap-14">
           <Reveal>
-            <SectionTitle eyebrow="Live rates" title="What $1 gets them, right now." />
+            <SectionTitle eyebrow="Live rates" title="What $1 is worth today." />
             <p className="mt-6 max-w-[380px] text-[16px] leading-relaxed text-muted">
-              Prices come straight from market makers on Textile FX and refresh every thirty seconds. When nobody is quoting a
-              currency, Puffin waits rather than give you a bad rate.
+              These rates come from Textile FX and update every 30 seconds. If nobody is trading a currency right now, it shows
+              here and Puffin won&apos;t send until it&apos;s back.
             </p>
           </Reveal>
           <Reveal delay={120}>
@@ -96,19 +96,18 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
-      </Box>
 
-      {/* Proof (on grey) */}
-      <section id="proof">
+      {/* Safety */}
+      <section id="proof" className="border-t border-line">
         <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32 grid lg:grid-cols-2 gap-16 items-center">
           <Reveal>
-            <SectionTitle eyebrow="Proof" title="Every payment leaves a receipt." />
+            <SectionTitle eyebrow="Safety" title="You can check every payment." />
             <ul className="mt-8 space-y-5 max-w-[440px]">
-              <Point title="Checked before it moves" body="The agent verifies your transfer on-chain, then pays exactly what the swap delivered." />
-              <Point title="Refunded if it can't convert" body="No traders online, or an amount outside $1–$25? Your dollars go straight back." />
+              <Point title="We check before we pay" body="Puffin confirms your dollars arrived before it sends anything." />
+              <Point title="Refunds are automatic" body="If a payment can't go through, your dollars come straight back to you." />
               <Point
-                title={`A registered agent, #${AGENT_ID}`}
-                body="Puffin's agent has its own identity on Celo's ERC-8004 registry, and every transaction it sends is tagged."
+                title="Everything is public"
+                body={`Every payment is recorded on Celo, so anyone can look it up. Our agent is registered as #${AGENT_ID}.`}
               />
             </ul>
           </Reveal>
@@ -123,56 +122,41 @@ export default function Home() {
                 <span className="text-[48px] leading-none font-medium tracking-[-0.045em]">R$5.64</span>
                 <Flag iso="br" size={26} />
               </div>
-              <div className="mt-2 text-[15px] text-muted">from $1.00 · converted on Textile FX</div>
+              <div className="mt-2 text-[15px] text-muted">from $1.00</div>
               <dl className="mt-8 border-t border-line text-[14px]">
-                <Row k="Swap" href={`https://celoscan.io/tx/${FIRST.swap}`} v={short(FIRST.swap)} />
-                <Row k="Payout" href={`https://celoscan.io/tx/${FIRST.payout}`} v={short(FIRST.payout)} />
-                <Row k="Network" v="Celo mainnet" />
+                <Row k="Conversion" href={`https://celoscan.io/tx/${FIRST.swap}`} v={short(FIRST.swap)} />
+                <Row k="Payment" href={`https://celoscan.io/tx/${FIRST.payout}`} v={short(FIRST.payout)} />
+                <Row k="Network" v="Celo" />
               </dl>
             </div>
           </Reveal>
         </div>
       </section>
 
-      {/* FAQ (white box) */}
-      <Box>
-      <section id="faq">
+      {/* FAQ */}
+      <section id="faq" className="border-t border-line">
         <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32 grid lg:grid-cols-[1fr_1.3fr] gap-14">
           <Reveal>
-            <SectionTitle eyebrow="FAQ" title="Good questions." />
+            <SectionTitle eyebrow="FAQ" title="Questions" />
           </Reveal>
           <Reveal delay={100}>
-            <div className="border-t border-line">
-              {FAQ.map(([q, a]) => (
-                <details key={q} className="group border-b border-line">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-[18px] tracking-[-0.02em]">
-                    {q}
-                    <span className="relative size-4 shrink-0 text-muted">
-                      <span className="absolute inset-x-0 top-1/2 h-px bg-current" />
-                      <span className="absolute inset-y-0 left-1/2 w-px bg-current transition-transform duration-300 group-open:rotate-90" />
-                    </span>
-                  </summary>
-                  <p className="pb-6 -mt-1 max-w-[560px] text-[16px] leading-relaxed text-muted fade-in">{a}</p>
-                </details>
-              ))}
-            </div>
+            <Faq items={FAQ} />
           </Reveal>
         </div>
       </section>
-      </Box>
 
-      {/* Closing (on grey) */}
-      <section>
+      {/* Closing */}
+      <section className="border-t border-line">
         <Reveal className="mx-auto max-w-[1200px] px-6 py-28 md:py-36 flex flex-col items-center text-center">
-          <h2 className="display text-[44px] md:text-[64px]">Send your first payment.</h2>
-          <p className="mt-5 text-[18px] text-muted">One dollar is enough to try it.</p>
+          <h2 className="display text-[44px] md:text-[64px]">Try it with one dollar.</h2>
+          <p className="mt-5 text-[18px] text-muted">It takes about ten seconds.</p>
           <a href="#send" className="btn mt-9 h-12 px-7 rounded-full text-[16px] grid place-items-center">
             Send money
           </a>
         </Reveal>
       </section>
 
-      <footer className="border-t border-black/5">
+      <footer className="border-t border-line">
         <div className="mx-auto max-w-[1200px] px-6 py-10 flex flex-col md:flex-row gap-4 md:items-center justify-between text-[14px] text-muted">
           <Wordmark size={18} />
           <span>Built on Celo · Rates by Textile FX · Agent #{AGENT_ID}</span>
@@ -182,26 +166,18 @@ export default function Home() {
   );
 }
 
-// A white, very rounded box that sits on the grey page.
-function Box({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="sq bg-white my-2 md:my-2.5 first:mt-0 shadow-[0_0_0_1px_rgba(10,10,11,0.04)]" style={{ ["--r" as string]: "44px" }}>
-      {children}
-    </div>
-  );
-}
-
 const STEPS = [
-  { n: "01", title: "You send dollars", body: "Pick their country, paste their wallet, and approve one USD₮ transfer in your wallet." },
-  { n: "02", title: "The agent converts", body: "It checks your transfer, gets a firm quote on Textile FX and swaps to their local stablecoin." },
-  { n: "03", title: "They get paid", body: "Reais, pesos, naira or rupiah land in their wallet, with a receipt anyone can check." },
+  { n: "01", title: "You pay in dollars", body: "Choose their country, paste their wallet address, and confirm one payment in your wallet." },
+  { n: "02", title: "We convert it", body: "Puffin's agent swaps your dollars into their local currency at the current market rate." },
+  { n: "03", title: "They get paid", body: "The money lands in their wallet, and you both get a receipt." },
 ];
 
 const FAQ: [string, string][] = [
-  ["What does the person I'm paying need?", "Any Celo wallet, like MiniPay, MetaMask or Rabby. They receive a stablecoin worth their local currency, one to one."],
-  ["How do they turn it into cash?", "Local exchanges and apps in each country cash stablecoins out to a bank account. Puffin gets the money to them; cashing out uses services they already use."],
-  ["What does it cost?", "Puffin doesn't charge anything right now. You pay the market rate plus a tiny Textile FX fee, both shown before you send."],
-  ["What if something goes wrong?", "If the agent can't convert your payment, it sends your dollars straight back to the wallet they came from."],
+  ["What does the person I'm paying need?", "A crypto wallet that works on Celo, like MiniPay, MetaMask or Rabby. It's free and takes a minute to set up."],
+  ["Is it real money?", "Yes. They get a digital version of their currency that's worth the same, one to one. For example, 1 wBRL is worth 1 Brazilian real."],
+  ["How do they turn it into cash?", "Most countries have local apps and exchanges that move it into a bank account. Puffin gets the money to them; they cash out however they like."],
+  ["What does it cost?", "Puffin is free right now. You pay the current exchange rate and a tiny fee, usually under a cent, and you see both before you send."],
+  ["What if something goes wrong?", "If we can't complete a payment, your dollars are sent back to your wallet automatically."],
 ];
 
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
