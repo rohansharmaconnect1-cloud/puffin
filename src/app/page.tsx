@@ -51,6 +51,16 @@ export default function Home({ searchParams }: PageProps<"/">) {
         </div>
 
         <div className="rise flex flex-col items-center lg:items-end" style={{ animationDelay: "200ms" }}>
+          <div className="w-full max-w-[440px] mb-3 flex items-center justify-between">
+            <span className="try-tag">
+              <span className="live-dot" />
+              Try it here
+              <svg className="try-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 5v14M6 13l6 6 6-6" />
+              </svg>
+            </span>
+            <span className="text-[13px] text-muted">Real payments, from $1</span>
+          </div>
           <Suspense fallback={<PayCard />}>
             <LinkedPayCard searchParams={searchParams} />
           </Suspense>

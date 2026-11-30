@@ -270,26 +270,28 @@ button.pill:active {
 }
 
 /* Motion */
-/* New digits appear in place: no vertical motion. Width grows from zero so the digits after
-   it slide right smoothly, while the digit itself fades up out of a soft blur. */
+/* New digits ease in: width grows from zero so later digits slide right, while the digit
+   rises a hair and clears out of a soft blur. Long, gentle curve so it never snaps. */
 .digit-in {
   display: inline-block;
   overflow: hidden;
   vertical-align: bottom;
-  animation: digit-in 0.34s var(--ease) both;
+  animation: digit-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 @keyframes digit-in {
   from {
     max-width: 0;
     opacity: 0;
-    filter: blur(5px);
+    transform: translateY(0.22em);
+    filter: blur(6px);
   }
-  60% {
+  55% {
     opacity: 1;
   }
   to {
     max-width: 1em;
     opacity: 1;
+    transform: none;
     filter: blur(0);
   }
 }
@@ -420,6 +422,33 @@ button.pill:active {
   opacity: 1;
   transform: none;
   filter: blur(0);
+}
+
+/* "Try it here" tag above the pay box */
+.try-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px 0 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.try-arrow {
+  color: var(--muted);
+  animation: nudge 2.4s var(--ease) infinite;
+}
+@keyframes nudge {
+  0%, 60%, 100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(2px);
+  }
 }
 
 /* ASCII art: deep blue at the core fading to a pale periwinkle at the edges. */
