@@ -21,7 +21,8 @@ type Result = {
 const fmt = (n: number, max = 2) =>
   n.toLocaleString("en-US", { minimumFractionDigits: max === 0 ? 0 : 2, maximumFractionDigits: max });
 
-export type PayPrefill = { to?: string; currency?: LocalSymbol; amount?: string; demo?: boolean };
+// `name` is set when the recipient comes from the account's saved people.
+export type PayPrefill = { to?: string; currency?: LocalSymbol; amount?: string; demo?: boolean; name?: string };
 
 // Sample result for previewing the success screen (?demo=success). Nothing real.
 const DEMO_RESULT: Result = { id: "demo", status: "delivered", received: "27.98" };
@@ -280,7 +281,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
           To
           {linked && (
             <span className="inline-flex items-center gap-1.5 text-puffin">
-              <span className="size-1.5 rounded-full bg-puffin" /> From their payment link
+              <span className="size-1.5 rounded-full bg-puffin" /> {prefill.name ? `Paying ${prefill.name}` : "From their payment link"}
             </span>
           )}
         </div>

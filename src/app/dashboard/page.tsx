@@ -6,7 +6,6 @@ import { local, short, usd } from "@/lib/format";
 import { listRecipients } from "@/lib/recipients";
 import { paymentsForUser, type PaymentRecord } from "@/lib/store";
 import { Flag } from "@/components/Flag";
-import { DashHeader } from "@/components/dashboard/DashHeader";
 import { MonthChart, type Month } from "@/components/dashboard/MonthChart";
 import { People } from "@/components/dashboard/People";
 import { TOKENS, type LocalSymbol } from "../../../agent/constants";
@@ -50,9 +49,8 @@ export default async function Dashboard() {
   });
 
   return (
-    <main className="min-h-dvh bg-white">
-      <DashHeader />
-      <div className="mx-auto max-w-[1120px] px-6 pt-32 md:pt-36 pb-24">
+    <main>
+      <div className="mx-auto max-w-[1080px] px-6 lg:px-10 pt-8 lg:pt-14 pb-24">
         {/* Greeting */}
         <div className="rise flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
@@ -70,7 +68,7 @@ export default async function Dashboard() {
           </a>
         </div>
 
-        <div className="mt-10 grid lg:grid-cols-[1fr_360px] gap-6 items-start">
+        <div className="mt-10 grid xl:grid-cols-[1fr_340px] gap-6 items-start">
           <div className="flex flex-col gap-6 min-w-0">
             {/* This month */}
             <section className="rise dash-card sq p-6 md:p-7" style={{ ["--r" as string]: "28px", animationDelay: "80ms" }}>
@@ -127,7 +125,7 @@ export default async function Dashboard() {
             </section>
           </div>
 
-          <div className="rise lg:sticky lg:top-28" style={{ animationDelay: "120ms" }}>
+          <div className="rise xl:sticky xl:top-10" style={{ animationDelay: "120ms" }}>
             <People initial={people} />
           </div>
         </div>

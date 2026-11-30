@@ -1,9 +1,8 @@
 import { Faq } from "@/components/Faq";
 import { Flag } from "@/components/Flag";
 import { Header, Wordmark } from "@/components/Header";
-import { PayCard, type PayPrefill } from "@/components/PayCard";
-import { isAddress } from "viem";
-import { LOCAL_SYMBOLS, TOKENS, type LocalSymbol } from "../../agent/constants";
+import { PayCard } from "@/components/PayCard";
+import { parsePrefill } from "@/lib/prefill";
 import { Rates } from "@/components/Rates";
 import { Reveal } from "@/components/Reveal";
 import { Safety } from "@/components/Safety";
@@ -185,16 +184,3 @@ async function LinkedPayCard({ searchParams }: { searchParams: PageProps<"/">["s
   return <PayCard prefill={parsePrefill(await searchParams)} />;
 }
 
-function parsePrefill(sp: Record<string, string | string[] | undefined>): PayPrefill {
-  const one = (k: string) => (Array.isArray(sp[k]) ? sp[k]?.[0] : sp[k]) as string | undefined;
-  const to = one("to");
-  const code = one("c")?.toUpperCase();
-  const currency = LOCAL_SYMBOLS.find((s) => TOKENS[s].currency === code) as LocalSymbol | undefined;
-  const a = Number(one("a"));
-  return {
-    to: to && isAddress(to) ? to : undefined,
-    currency,
-    amount: a >= 1 && a <= 25 ? String(a) : undefined,
-    demo: one("demo") === "success",
-  };
-}

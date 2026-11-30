@@ -5,3 +5,6 @@ export const local = (n: number, currency: string) =>
   `${n.toLocaleString("en-US", { maximumFractionDigits: currency === "IDR" ? 0 : 2, minimumFractionDigits: currency === "IDR" ? 0 : 2 })} ${currency}`;
 
 export const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+// Opens the dashboard's Send page with a saved person already filled in.
+export const payHref = (p: { wallet: string; code: string }) => `/dashboard/send?to=${p.wallet}&c=${p.code}`;
