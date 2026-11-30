@@ -1,18 +1,18 @@
 import { Faq } from "@/components/Faq";
 import { Flag } from "@/components/Flag";
 import { Header, Wordmark } from "@/components/Header";
-import { PayCard } from "@/components/PayCard";
+import { PayCard, type PayPrefill } from "@/components/PayCard";
+import { isAddress } from "viem";
+import { LOCAL_SYMBOLS, TOKENS, type LocalSymbol } from "../../agent/constants";
 import { Rates } from "@/components/Rates";
 import { Reveal } from "@/components/Reveal";
+import { Safety } from "@/components/Safety";
+import { Suspense } from "react";
 
 const AGENT_ID = 10183;
-const FIRST = {
-  swap: "0xfa669013fdb420645b23dc1a1d6c8ed3d6cfda8ad73f7c03408a5953e0613079",
-  payout: "0xb51f80bceb2c9e6e0861124db59cc61ec44fcb7cf239e7ecdbe65f45001f6846",
-};
 const COUNTRIES = ["br", "mx", "ar", "co", "ng", "id"];
 
-export default function Home() {
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="overflow-x-clip bg-white">
       <Header />
@@ -51,7 +51,9 @@ export default function Home() {
         </div>
 
         <div className="rise flex flex-col items-center lg:items-end" style={{ animationDelay: "200ms" }}>
-          <PayCard />
+          <Suspense fallback={<PayCard />}>
+            <LinkedPayCard searchParams={searchParams} />
+          </Suspense>
           <dl className="mt-4 w-full max-w-[440px] grid grid-cols-3 divide-x divide-line">
             <Fact k="Arrives in" v="~10 sec" />
             <Fact k="Fee" v="$0.001" />
@@ -97,41 +99,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Safety */}
-      <section id="proof" className="border-t border-line">
-        <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32 grid lg:grid-cols-2 gap-16 items-center">
-          <Reveal>
-            <SectionTitle eyebrow="Safety" title="You can check every payment." />
-            <ul className="mt-8 space-y-5 max-w-[440px]">
-              <Point title="We check before we pay" body="Puffin confirms your dollars arrived before it sends anything." />
-              <Point title="Refunds are automatic" body="If a payment can't go through, your dollars come straight back to you." />
-              <Point
-                title="Everything is public"
-                body={`Every payment is recorded on Celo, so anyone can look it up. Our agent is registered as #${AGENT_ID}.`}
-              />
-            </ul>
-          </Reveal>
-          <Reveal delay={120} className="flex justify-center lg:justify-end">
-            <div className="sq card-shadow bg-white w-full max-w-[420px] p-7" style={{ ["--r" as string]: "30px" }}>
-              <div className="flex items-center justify-between">
-                <Wordmark size={18} />
-                <span className="text-[13px] text-muted">First payment · Nov 29</span>
-              </div>
-              <div className="mt-10 text-[13px] text-muted">They received</div>
-              <div className="mt-1 flex items-center gap-3">
-                <span className="text-[48px] leading-none font-medium tracking-[-0.045em]">R$5.64</span>
-                <Flag iso="br" size={26} />
-              </div>
-              <div className="mt-2 text-[15px] text-muted">from $1.00</div>
-              <dl className="mt-8 border-t border-line text-[14px]">
-                <Row k="Conversion" href={`https://celoscan.io/tx/${FIRST.swap}`} v={short(FIRST.swap)} />
-                <Row k="Payment" href={`https://celoscan.io/tx/${FIRST.payout}`} v={short(FIRST.payout)} />
-                <Row k="Network" v="Celo" />
-              </dl>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <Safety />
 
       {/* FAQ */}
       <section id="faq" className="border-t border-line">
@@ -198,33 +166,26 @@ function Fact({ k, v }: { k: string; v: string }) {
   );
 }
 
-function Point({ title, body }: { title: string; body: string }) {
-  return (
-    <li className="flex gap-4">
-      <span className="mt-[9px] size-1.5 shrink-0 rounded-full bg-puffin" />
-      <div>
-        <div className="text-[17px] font-medium tracking-[-0.02em]">{title}</div>
-        <p className="mt-1 text-[16px] leading-relaxed text-muted">{body}</p>
-      </div>
-    </li>
-  );
+
+
+
+// Payment links look like /?to=0xWALLET&c=BRL&a=5 . Only valid values are used.
+// Payment links (/?to=0x..&c=BRL&a=5) fill the pay box in. Reading the URL is dynamic, so it
+// streams in under Suspense while the rest of the page stays static.
+async function LinkedPayCard({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
+  return <PayCard prefill={parsePrefill(await searchParams)} />;
 }
 
-function Row({ k, v, href }: { k: string; v: string; href?: string }) {
-  return (
-    <div className="flex items-center justify-between py-3.5 border-b border-line">
-      <dt className="text-muted">{k}</dt>
-      <dd className="font-mono text-[13px]">
-        {href ? (
-          <a href={href} target="_blank" className="hover:text-puffin transition-colors">
-            {v} ↗
-          </a>
-        ) : (
-          v
-        )}
-      </dd>
-    </div>
-  );
+function parsePrefill(sp: Record<string, string | string[] | undefined>): PayPrefill {
+  const one = (k: string) => (Array.isArray(sp[k]) ? sp[k]?.[0] : sp[k]) as string | undefined;
+  const to = one("to");
+  const code = one("c")?.toUpperCase();
+  const currency = LOCAL_SYMBOLS.find((s) => TOKENS[s].currency === code) as LocalSymbol | undefined;
+  const a = Number(one("a"));
+  return {
+    to: to && isAddress(to) ? to : undefined,
+    currency,
+    amount: a >= 1 && a <= 25 ? String(a) : undefined,
+    demo: one("demo") === "success",
+  };
 }
-
-const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;

@@ -1,27 +1,42 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { EXPLORER, TOKENS, type LocalSymbol } from "../../../../agent/constants";
-import { getPayment } from "@/lib/store";
+import {
+  EXPLORER,
+  TOKENS,
+  type LocalSymbol,
+} from "../../../../agent/constants";
+import { getPayment, type PaymentRecord } from "@/lib/store";
 import { Flag } from "@/components/Flag";
 import { Wordmark } from "@/components/Header";
 
+// Every receipt is looked up per request, so there is nothing to prerender.
+export const instant = false;
+
 export default async function Receipt({ params }: PageProps<"/r/[id]">) {
   const { id } = await params;
-  const p = getPayment(id);
+  const sample = id === "demo";
+  const p = sample ? SAMPLE : getPayment(id);
   if (!p) notFound();
   const t = TOKENS[p.currency as LocalSymbol];
   const received = p.received
-    ? Number(p.received).toLocaleString("en-US", { maximumFractionDigits: t.currency === "IDR" ? 0 : 2 })
+    ? Number(p.received).toLocaleString("en-US", {
+        maximumFractionDigits: t.currency === "IDR" ? 0 : 2,
+      })
     : "—";
 
   return (
     <main className="min-h-dvh grid place-items-center px-5 py-16 bg-soft">
-      <div className="rise sq bg-white card-shadow w-full max-w-[440px] p-8" style={{ ["--r" as string]: "32px" }}>
+      <div
+        className="rise sq bg-white card-shadow w-full max-w-[440px] p-8"
+        style={{ ["--r" as string]: "32px" }}
+      >
         <div className="flex items-center justify-between">
           <Link href="/" aria-label="Puffin home">
             <Wordmark size={18} />
           </Link>
-          <span className="text-[13px] text-muted capitalize">{p.status}</span>
+          <span className="text-[13px] text-muted capitalize">
+            {sample ? "Sample" : p.status}
+          </span>
         </div>
         <div className="mt-10 text-[13px] text-muted">They received</div>
         <div className="mt-1 flex items-center gap-3">
@@ -38,16 +53,65 @@ export default async function Receipt({ params }: PageProps<"/r/[id]">) {
           <Row k="To" v={short(p.recipient)} />
           <Row k="Date" v={new Date(p.createdAt).toLocaleString("en-US")} />
         </dl>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <a className="link-chip" target="_blank" href={`${EXPLORER}/tx/${p.id}`}>Payment ↗</a>
-          {p.swapHash && <a className="link-chip" target="_blank" href={`${EXPLORER}/tx/${p.swapHash}`}>Swap ↗</a>}
-          {p.payoutHash && <a className="link-chip" target="_blank" href={`${EXPLORER}/tx/${p.payoutHash}`}>Payout ↗</a>}
-          {p.refundHash && <a className="link-chip" target="_blank" href={`${EXPLORER}/tx/${p.refundHash}`}>Refund ↗</a>}
-        </div>
+        {sample ? (
+          <p className="mt-6 text-[13px] text-muted">
+            This is a sample receipt. Real ones link to each step on Celo.
+          </p>
+        ) : (
+          <div className="mt-6 flex flex-wrap gap-2">
+            <a
+              className="link-chip"
+              target="_blank"
+              href={`${EXPLORER}/tx/${p.id}`}
+            >
+              Payment ↗
+            </a>
+            {p.swapHash && (
+              <a
+                className="link-chip"
+                target="_blank"
+                href={`${EXPLORER}/tx/${p.swapHash}`}
+              >
+                Swap ↗
+              </a>
+            )}
+            {p.payoutHash && (
+              <a
+                className="link-chip"
+                target="_blank"
+                href={`${EXPLORER}/tx/${p.payoutHash}`}
+              >
+                Payout ↗
+              </a>
+            )}
+            {p.refundHash && (
+              <a
+                className="link-chip"
+                target="_blank"
+                href={`${EXPLORER}/tx/${p.refundHash}`}
+              >
+                Refund ↗
+              </a>
+            )}
+          </div>
+        )}
       </div>
     </main>
   );
 }
+
+// Matches the ?demo=success preview on the home page. Made-up wallets, no transactions.
+const SAMPLE: PaymentRecord = {
+  id: "demo",
+  status: "delivered",
+  payer: "0x3b8E5a1C7d9F2e4A6c8B0d1E3f5A7c9B1d3E5f7A",
+  recipient: "0x7a2Fd1c4B9e3A6d8E0f2C5b7A9D1e3F5c7B9d4E2",
+  currency: "wBRL",
+  amountUsd: "5",
+  received: "27.98",
+  createdAt: Date.UTC(2026, 10, 29, 18, 4),
+  updatedAt: Date.UTC(2026, 10, 29, 18, 4),
+};
 
 function Row({ k, v }: { k: string; v: string }) {
   return (

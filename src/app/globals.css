@@ -76,6 +76,29 @@ body {
   letter-spacing: 0;
 }
 
+/* Loading shimmer */
+.skeleton {
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--soft) 0%, #ebebee 50%, var(--soft) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Framer-style hatched divider strip */
+.hatch {
+  height: 26px;
+  border-bottom: 1px solid var(--line);
+  background-image: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 4px);
+}
+
 /* Continuous ("Apple") corners: the straight edge eases into the curve instead of meeting
    a circular arc. Browsers with corner-shape get a squircle; others fall back to a radius. */
 .sq {
@@ -321,6 +344,50 @@ button.pill:active {
   to {
     rotate: 360deg;
   }
+}
+
+/* Success: ring draws in, check strokes through, lines rise after it. */
+.success-mark {
+  overflow: visible;
+}
+.success-ring {
+  fill: var(--puffin-soft);
+  stroke: var(--puffin);
+  stroke-width: 2;
+  stroke-dasharray: 208;
+  stroke-dashoffset: 208;
+  transform-origin: center;
+  animation:
+    ring-draw 0.55s var(--ease) forwards,
+    ring-pop 0.5s var(--ease) both;
+}
+.success-check {
+  fill: none;
+  stroke: var(--puffin);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: ring-draw 0.4s var(--ease) 0.32s forwards;
+}
+@keyframes ring-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ring-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.success-line {
+  animation: rise 0.6s var(--ease) both;
 }
 
 /* Load-in and scroll reveal: soft rise out of a blur */

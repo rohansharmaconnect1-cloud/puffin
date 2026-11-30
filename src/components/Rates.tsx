@@ -23,8 +23,17 @@ export function Rates() {
         >
           <Flag iso={r?.iso} size={30} />
           <div className="flex-1 min-w-0">
-            <div className="text-[16px] font-medium tracking-[-0.02em]">{r?.country ?? " "}</div>
-            <div className="text-[13px] text-muted">{r?.currency ?? " "}</div>
+            {r ? (
+              <>
+                <div className="text-[16px] font-medium tracking-[-0.02em]">{r.country}</div>
+                <div className="text-[13px] text-muted">{r.currency}</div>
+              </>
+            ) : (
+              <>
+                <div className="skeleton h-[14px] w-24 my-[4px]" />
+                <div className="skeleton h-[11px] w-10 mt-[7px]" />
+              </>
+            )}
           </div>
           <div className="text-right">
             <div className="text-[18px] font-medium tracking-[-0.03em] tabular-nums">

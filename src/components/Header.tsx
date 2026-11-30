@@ -12,10 +12,10 @@ export function Wordmark({ size = 21 }: { size?: number }) {
 }
 
 const LINKS = [
-  ["#how", "How it works"],
-  ["#rates", "Rates"],
-  ["#proof", "Safety"],
-  ["#faq", "FAQ"],
+  ["/#how", "How it works"],
+  ["/#rates", "Rates"],
+  ["/#proof", "Safety"],
+  ["/get-paid", "Get paid"],
 ] as const;
 
 export function Header() {
@@ -41,21 +41,21 @@ export function Header() {
         </Link>
         <div className="hidden md:flex items-center text-[15px] text-muted">
           {LINKS.map(([href, label]) => (
-            <a
+            <Link
               key={href}
               href={href}
               className="h-10 px-4 rounded-full grid place-items-center hover:text-ink hover:bg-soft transition-colors duration-200"
             >
               {label}
-            </a>
+            </Link>
           ))}
         </div>
-        <a
-          href="#send"
+        <Link
+          href="/#send"
           className="btn ml-auto md:ml-4 h-12 px-6 rounded-full text-[15px] grid place-items-center"
         >
           Send money
-        </a>
+        </Link>
       </nav>
     </header>
   );

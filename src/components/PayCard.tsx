@@ -21,17 +21,23 @@ type Result = {
 const fmt = (n: number, max = 2) =>
   n.toLocaleString("en-US", { minimumFractionDigits: max === 0 ? 0 : 2, maximumFractionDigits: max });
 
-export function PayCard() {
+export type PayPrefill = { to?: string; currency?: LocalSymbol; amount?: string; demo?: boolean };
+
+// Sample result for previewing the success screen (?demo=success). Nothing real.
+const DEMO_RESULT: Result = { id: "demo", status: "delivered", received: "27.98" };
+
+export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
   const [cfg, setCfg] = useState<SiteConfig | null>(null);
-  const [amount, setAmount] = useState("5");
-  const [currency, setCurrency] = useState<LocalSymbol>("wBRL");
-  const [recipient, setRecipient] = useState("");
+  const [amount, setAmount] = useState(prefill.amount ?? "5");
+  const [currency, setCurrency] = useState<LocalSymbol>(prefill.currency ?? "wBRL");
+  const [recipient, setRecipient] = useState(prefill.to ?? (prefill.demo ? "0x7a2Fd1c4B9e3A6d8E0f2C5b7A9D1e3F5c7B9d4E2" : ""));
   const [quote, setQuote] = useState<Quote | null>(null);
   const [account, setAccount] = useState<Address | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [phase, setPhase] = useState<Phase>(prefill.demo ? "done" : "idle");
   const [message, setMessage] = useState("");
-  const [result, setResult] = useState<Result | null>(null);
+  const [result, setResult] = useState<Result | null>(prefill.demo ? DEMO_RESULT : null);
+  const linked = !!prefill.to;
   const [focused, setFocused] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -136,18 +142,28 @@ export function PayCard() {
   if (phase === "done" && result && cfg) {
     return (
       <Shell>
-        <div className="flex flex-col items-center text-center gap-3 py-6">
-          <div className="sq grid place-items-center size-14 bg-puffin-soft text-puffin text-2xl" style={{ ["--r" as string]: "18px" }}>
-            ✓
+        <div className="flex flex-col items-center text-center py-7">
+          <svg className="success-mark" width="72" height="72" viewBox="0 0 72 72" aria-hidden>
+            <circle className="success-ring" cx="36" cy="36" r="33" />
+            <path className="success-check" d="M23 37.5l9 9 17-19" />
+          </svg>
+          <p className="success-line mt-5 text-muted text-[15px]" style={{ animationDelay: "260ms" }}>
+            Delivered to {short(recipient)}
+          </p>
+          <div className="success-line mt-2 flex items-center gap-3" style={{ animationDelay: "340ms" }}>
+            <span className="text-[44px] leading-none font-medium tracking-[-0.045em]">
+              <AnimatedNumber value={`${fmt(Number(result.received), decimals)} ${meta?.currency}`} />
+            </span>
+            <Flag iso={meta?.iso} size={26} />
           </div>
-          <p className="text-muted text-[15px]">Delivered to {short(recipient)}</p>
-          <div className="text-[44px] leading-none font-medium tracking-[-0.045em]">
-            <AnimatedNumber value={`${fmt(Number(result.received), decimals)} ${meta?.currency}`} />
-          </div>
-          <p className="text-muted text-[15px]">from ${fmt(usd)} · in seconds</p>
-          <div className="flex gap-2 mt-4">
+          <p className="success-line mt-2 text-muted text-[15px]" style={{ animationDelay: "420ms" }}>
+            from ${fmt(usd)}
+          </p>
+          <div className="success-line flex gap-2 mt-6" style={{ animationDelay: "500ms" }}>
             <a className="link-chip" href={`/r/${result.id}`}>Receipt</a>
-            <a className="link-chip" target="_blank" href={`${cfg.explorer}/tx/${result.payoutHash}`}>Celoscan ↗</a>
+            {result.payoutHash && (
+              <a className="link-chip" target="_blank" href={`${cfg.explorer}/tx/${result.payoutHash}`}>View on Celo ↗</a>
+            )}
           </div>
         </div>
         <button className="btn-secondary" onClick={() => { setPhase("idle"); setResult(null); }}>
@@ -250,7 +266,14 @@ export function PayCard() {
 
       {/* To */}
       <label className="field block mt-2">
-        <div className="field-label">To</div>
+        <div className="field-label flex items-center justify-between">
+          To
+          {linked && (
+            <span className="inline-flex items-center gap-1.5 text-puffin">
+              <span className="size-1.5 rounded-full bg-puffin" /> From their payment link
+            </span>
+          )}
+        </div>
         <input
           value={recipient}
           onChange={(e) => setRecipient(e.target.value.trim())}
