@@ -11,6 +11,13 @@ export function Wordmark({ size = 21 }: { size?: number }) {
   );
 }
 
+const LINKS = [
+  ["#how", "How it works"],
+  ["#rates", "Rates"],
+  ["#proof", "Proof"],
+  ["#faq", "FAQ"],
+] as const;
+
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -21,26 +28,31 @@ export function Header() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 px-4 pt-3">
+    <header className="sticky top-0 z-30 px-4 pt-4 flex justify-center">
       <nav
-        className={`mx-auto max-w-[1100px] h-[56px] pl-6 pr-2 flex items-center rounded-full transition-[background,box-shadow,backdrop-filter] duration-500 ${
+        className={`w-full md:w-auto h-[64px] pl-7 pr-2 flex items-center gap-2 rounded-full transition-[background,box-shadow,backdrop-filter] duration-500 ${
           scrolled
-            ? "bg-white/80 backdrop-blur-xl shadow-[inset_0_1px_0_#fff,0_0_0_1px_var(--line),0_10px_30px_-14px_rgba(10,20,60,0.25)]"
-            : "bg-white shadow-[inset_0_1px_0_#fff,0_0_0_1px_var(--line)]"
+            ? "bg-white/80 backdrop-blur-xl shadow-[0_0_0_1px_var(--line),0_12px_36px_-16px_rgba(10,20,60,0.28)]"
+            : "bg-white shadow-[0_0_0_1px_var(--line),0_6px_24px_-18px_rgba(10,20,60,0.25)]"
         }`}
       >
-        <Link href="/" aria-label="Puffin home">
-          <Wordmark />
+        <Link href="/" aria-label="Puffin home" className="mr-6">
+          <Wordmark size={23} />
         </Link>
-        <div className="ml-10 hidden md:flex items-center gap-7 text-[14px] text-muted">
-          <a href="#how" className="hover:text-ink transition-colors duration-200">How it works</a>
-          <a href="#rates" className="hover:text-ink transition-colors duration-200">Rates</a>
-          <a href="#proof" className="hover:text-ink transition-colors duration-200">Proof</a>
-          <a href="#faq" className="hover:text-ink transition-colors duration-200">FAQ</a>
+        <div className="hidden md:flex items-center text-[15px] text-muted">
+          {LINKS.map(([href, label]) => (
+            <a
+              key={href}
+              href={href}
+              className="h-10 px-4 rounded-full grid place-items-center hover:text-ink hover:bg-soft transition-colors duration-200"
+            >
+              {label}
+            </a>
+          ))}
         </div>
         <a
           href="#send"
-          className="btn ml-auto h-10 px-5 rounded-full text-[14px] grid place-items-center"
+          className="btn ml-auto md:ml-4 h-12 px-6 rounded-full text-[15px] grid place-items-center"
         >
           Send money
         </a>
