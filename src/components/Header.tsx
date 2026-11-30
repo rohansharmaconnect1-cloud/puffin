@@ -51,8 +51,14 @@ export function Header() {
           ))}
         </div>
         <Link
+          href="/signin"
+          className="hidden md:grid ml-auto h-10 px-4 rounded-full place-items-center text-[15px] text-muted hover:text-ink hover:bg-soft transition-colors duration-200"
+        >
+          Sign in
+        </Link>
+        <Link
           href="/#send"
-          className="btn ml-auto md:ml-4 h-12 px-6 rounded-full text-[15px] grid place-items-center"
+          className="btn ml-auto md:ml-1 h-12 px-6 rounded-full text-[15px] grid place-items-center"
         >
           Send money
         </Link>

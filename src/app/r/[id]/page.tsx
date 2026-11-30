@@ -14,9 +14,10 @@ export const instant = false;
 
 export default async function Receipt({ params }: PageProps<"/r/[id]">) {
   const { id } = await params;
-  const sample = id === "demo";
-  const p = sample ? SAMPLE : getPayment(id);
+  const p = id === "demo" ? SAMPLE : getPayment(id);
   if (!p) notFound();
+  // Test-account payments are made up, so they get no chain links.
+  const sample = id === "demo" || !!p.sample;
   const t = TOKENS[p.currency as LocalSymbol];
   const received = p.received
     ? Number(p.received).toLocaleString("en-US", {

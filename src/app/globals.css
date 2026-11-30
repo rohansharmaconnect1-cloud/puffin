@@ -426,6 +426,24 @@ button.pill:active {
   filter: blur(0);
 }
 
+/* Dashboard cards: hairline edge, no heavy shadow */
+.dash-card {
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px rgba(10, 20, 60, 0.04);
+}
+/* Chart bars grow up from the baseline on load */
+.bar-grow {
+  transform-origin: bottom;
+  animation: bar-grow 0.8s var(--ease) both;
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 /* "Try it here" arrow above the pay box */
 .try-arrow {
   color: var(--muted);

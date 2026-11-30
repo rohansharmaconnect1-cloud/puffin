@@ -11,7 +11,8 @@
     "quote": "tsx agent/quote.mts",
     "payout": "tsx agent/payout.mts",
     "register": "tsx agent/register.mts",
-    "verify": "tsx agent/verify.mts"
+    "verify": "tsx agent/verify.mts",
+    "seed-test-user": "tsx scripts/seed-test-user.mts"
   },
   "dependencies": {
     "@altananetwork/sdk": "^1.2.0",
