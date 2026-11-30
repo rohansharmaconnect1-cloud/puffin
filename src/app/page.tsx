@@ -19,17 +19,20 @@ export default function Home() {
       {/* Hero */}
       <section id="send" className="mx-auto max-w-[1200px] px-6 pt-12 md:pt-24 pb-24 md:pb-32 grid lg:grid-cols-[1fr_440px] gap-14 lg:gap-20 items-center">
         <div>
-          <div className="rise flex items-center gap-2.5 eyebrow">
-            <span className="live-dot" /> Live on Celo
+          <div className="rise badge" aria-label="Live on Celo">
+            <span className="live-dot" />
+            <span>Live on</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/celo-wordmark.svg" alt="Celo" className="h-[13px] w-auto" />
           </div>
-          <h1 className="rise display mt-6 text-[50px] sm:text-[64px] xl:text-[70px]" style={{ animationDelay: "80ms" }}>
-            Send dollars home.
+          <h1 className="rise display mt-7 text-[44px] sm:text-[56px] lg:text-[50px] xl:text-[66px]" style={{ animationDelay: "80ms" }}>
+            Pay anyone abroad
             <br />
-            <span className="text-muted">They get local money.</span>
+            <span className="text-muted">in their own money.</span>
           </h1>
-          <p className="rise mt-7 max-w-[460px] text-[19px] leading-[1.5] text-muted" style={{ animationDelay: "160ms" }}>
-            Type an amount, paste their wallet, tap send. Puffin&apos;s agent converts at the live market rate and pays them in
-            about ten seconds.
+          <p className="rise mt-7 max-w-[470px] text-[19px] leading-[1.5] text-muted" style={{ animationDelay: "160ms" }}>
+            You send dollars. Puffin&apos;s agent converts them at the live market rate and delivers reais, pesos, naira or
+            rupiah straight to their wallet in seconds.
           </p>
 
           <div className="rise mt-9 flex items-center gap-3" style={{ animationDelay: "240ms" }}>
@@ -42,16 +45,15 @@ export default function Home() {
             </div>
             <span className="text-[14px] text-muted">Brazil, Mexico, Argentina, Colombia, Nigeria, Indonesia</span>
           </div>
-
-          <dl className="rise mt-12 grid grid-cols-3 max-w-[480px] border-t border-line" style={{ animationDelay: "320ms" }}>
-            <Fact k="Delivery" v="~10 sec" />
-            <Fact k="Typical fee" v="$0.001" />
-            <Fact k="Per payment" v="$1–$25" />
-          </dl>
         </div>
 
-        <div className="rise flex justify-center lg:justify-end" style={{ animationDelay: "200ms" }}>
+        <div className="rise flex flex-col items-center lg:items-end" style={{ animationDelay: "200ms" }}>
           <PayCard />
+          <dl className="mt-4 w-full max-w-[440px] grid grid-cols-3 divide-x divide-line">
+            <Fact k="Arrives in" v="~10 sec" />
+            <Fact k="Fee" v="$0.001" />
+            <Fact k="Per payment" v="$1–$25" />
+          </dl>
         </div>
       </section>
 
@@ -198,9 +200,9 @@ function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
 
 function Fact({ k, v }: { k: string; v: string }) {
   return (
-    <div className="pt-4 pr-4">
-      <dt className="text-[13px] text-muted">{k}</dt>
-      <dd className="mt-1 text-[20px] font-medium tracking-[-0.03em]">{v}</dd>
+    <div className="py-1 text-center flex flex-col-reverse">
+      <dt className="mt-0.5 text-[12px] text-muted">{k}</dt>
+      <dd className="text-[15px] font-medium tracking-[-0.02em]">{v}</dd>
     </div>
   );
 }
