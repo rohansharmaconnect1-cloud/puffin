@@ -82,7 +82,7 @@ export function People({ initial }: { initial: Person[] }) {
   return (
     <section className="dash-card sq p-6" style={{ ["--r" as string]: "28px" }}>
       <div className="flex items-center justify-between">
-        <h2 className="text-[17px] font-medium tracking-[-0.02em]">Saved people</h2>
+        <h2 className="text-[17px] font-medium tracking-[-0.02em]">Saved wallets</h2>
         <button
           onClick={() => (adding ? close() : setAdding(true))}
           aria-expanded={adding}
@@ -137,14 +137,14 @@ export function People({ initial }: { initial: Person[] }) {
             </div>
             {error && <p className="fade-in px-1 text-[13px] text-[#d14343]">{error}</p>}
             <button type="submit" disabled={saving} className="btn h-11 mt-1 rounded-full text-[14px]">
-              {saving ? "Saving…" : "Save person"}
+              {saving ? "Saving…" : "Save wallet"}
             </button>
           </form>
         </div>
       </div>
 
       {people.length === 0 && !adding ? (
-        <p className="mt-6 text-[14px] text-muted">Save the people you pay often, then pay them again in one tap.</p>
+        <p className="mt-6 text-[14px] text-muted">Save the wallets you pay often, then pay them again in one tap.</p>
       ) : (
         <ul className="mt-3 -mx-2">
           {people.map((p) => (

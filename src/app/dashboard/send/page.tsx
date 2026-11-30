@@ -29,7 +29,7 @@ export default async function SendPage({ searchParams }: PageProps<"/dashboard/s
     <main className="mx-auto max-w-[1080px] px-6 lg:px-10 pt-8 lg:pt-14 pb-24">
       <div className="rise">
         <h1 className="display text-[40px] md:text-[48px]">Send money</h1>
-        <p className="mt-3 text-[17px] text-muted">Pick someone you saved, or paste any Celo wallet.</p>
+        <p className="mt-3 text-[17px] text-muted">Pick a saved wallet, or paste any Celo wallet.</p>
       </div>
 
       <div className="mt-10 grid xl:grid-cols-[440px_1fr] gap-6 items-start">
@@ -38,10 +38,10 @@ export default async function SendPage({ searchParams }: PageProps<"/dashboard/s
         </div>
 
         <section className="rise dash-card sq p-6" style={{ ["--r" as string]: "28px", animationDelay: "140ms" }}>
-          <h2 className="text-[17px] font-medium tracking-[-0.02em]">Your people</h2>
+          <h2 className="text-[17px] font-medium tracking-[-0.02em]">Saved wallets</h2>
           {people.length === 0 ? (
             <p className="mt-4 text-[14px] text-muted">
-              You haven&apos;t saved anyone yet. Add people on your{" "}
+              You haven&apos;t saved any wallets yet. Add them on your{" "}
               <Link href="/dashboard" className="text-ink underline underline-offset-2">overview</Link>.
             </p>
           ) : (

@@ -177,10 +177,11 @@ function Fact({ k, v }: { k: string; v: string }) {
 
 
 
-// Payment links look like /?to=0xWALLET&c=BRL&a=5 . Only valid values are used.
-// Payment links (/?to=0x..&c=BRL&a=5) fill the pay box in. Reading the URL is dynamic, so it
-// streams in under Suspense while the rest of the page stays static.
+// Payment links (/?to=0x..&c=BRL&r=500) fill the pay box in. Reading the URL is dynamic, so it
+// streams in under Suspense while the rest of the page stays static. The key makes React build
+// a fresh pay box when the link changes, instead of keeping the previous box's state.
 async function LinkedPayCard({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
-  return <PayCard prefill={parsePrefill(await searchParams)} />;
+  const prefill = parsePrefill(await searchParams);
+  return <PayCard key={JSON.stringify(prefill)} prefill={prefill} />;
 }
 

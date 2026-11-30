@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { formatUnits, isAddress, type Address } from "viem";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { Flag } from "./Flag";
+import { local } from "@/lib/format";
 import { connect, ensureCelo, getProvider, publicClient, sendPayment, usdtBalance, type SiteConfig } from "@/lib/wallet";
 import type { LocalSymbol } from "../../agent/constants";
 
@@ -21,8 +22,16 @@ type Result = {
 const fmt = (n: number, max = 2) =>
   n.toLocaleString("en-US", { minimumFractionDigits: max === 0 ? 0 : 2, maximumFractionDigits: max });
 
-// `name` is set when the recipient comes from the account's saved people.
-export type PayPrefill = { to?: string; currency?: LocalSymbol; amount?: string; demo?: boolean; name?: string };
+// `name` is set when the recipient is one of the account's saved wallets.
+// `requested` is an amount in the recipient's own currency, from a Get paid link.
+export type PayPrefill = {
+  to?: string;
+  currency?: LocalSymbol;
+  amount?: string;
+  requested?: string;
+  demo?: boolean;
+  name?: string;
+};
 
 // Sample result for previewing the success screen (?demo=success). Nothing real.
 const DEMO_RESULT: Result = { id: "demo", status: "delivered", received: "27.98" };
@@ -42,6 +51,24 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
   const [focused, setFocused] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // A Get paid link can ask for an amount in the recipient's currency. We turn it into dollars
+  // at today's rate, and keep saying what they asked for until the sender changes something.
+  const [asked, setAsked] = useState(prefill.requested ?? null);
+  const [askedNoRate, setAskedNoRate] = useState(false);
+
+  useEffect(() => {
+    if (!prefill.requested || !prefill.currency) return;
+    const want = Number(prefill.requested);
+    fetch("/api/rates")
+      .then((r) => r.json())
+      .then((rows: { symbol: string; rate: number | null }[]) => {
+        const rate = rows.find((x) => x.symbol === prefill.currency)?.rate;
+        if (!rate) return setAskedNoRate(true);
+        // Round up to the cent, plus a hair for the 0.02% fee, so they get at least what they asked for.
+        setAmount(String(Math.ceil((want / rate) * 1.0003 * 100) / 100));
+      })
+      .catch(() => setAskedNoRate(true));
+  }, [prefill.requested, prefill.currency]);
 
   useEffect(() => {
     fetch("/api/config").then((r) => r.json()).then(setCfg).catch(() => {});
@@ -200,7 +227,10 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
               onBlur={() => setFocused(false)}
               onChange={(e) => {
                 const v = e.target.value.replace(/[^0-9.]/g, "");
-                if (/^\d{0,4}(\.\d{0,2})?$/.test(v)) setAmount(v);
+                if (/^\d{0,4}(\.\d{0,2})?$/.test(v)) {
+                  setAmount(v);
+                  setAsked(null);
+                }
               }}
               className="absolute inset-0 opacity-0"
             />
@@ -213,6 +243,11 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
         {outOfRange ? (
           <div className="field-foot text-[#d14343] fade-in">
             {usd < min ? `The minimum is $${min}` : `The most you can send right now is $${max}`}
+          </div>
+        ) : asked ? (
+          <div className="field-foot fade-in">
+            They asked for {local(Number(asked), meta?.currency ?? "")}
+            {askedNoRate && " · live rate unavailable, enter the dollars yourself"}
           </div>
         ) : (
           account &&
@@ -247,6 +282,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
                     className="menu-item"
                     onClick={() => {
                       setCurrency(c.symbol);
+                      setAsked(null);
                       setMenuOpen(false);
                     }}
                   >
