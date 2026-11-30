@@ -7,8 +7,8 @@
   --faint: #b9b9be;
   --line: rgba(10, 10, 11, 0.08);
   --soft: #f5f5f6;
-  --puffin: #2f5fe0;
-  --puffin-soft: #eef3ff;
+  --puffin: #2853c9;
+  --puffin-soft: #e7eefc;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -174,16 +174,11 @@ button.pill:active {
 .menu-item[aria-selected="true"] {
   background: var(--soft);
 }
-/* Periwinkle buttons with a crisp hairline highlight along the top edge. */
+/* Periwinkle buttons, flat. */
 .btn {
-  background: #c1c8e4;
+  background: #b3bcdf;
   color: var(--ink);
   font-weight: 500;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.25),
-    0 0 0 1px rgba(40, 52, 110, 0.14),
-    0 1px 2px rgba(40, 52, 110, 0.12);
   transition:
     transform 0.2s var(--ease),
     background 0.25s var(--ease),
@@ -191,7 +186,7 @@ button.pill:active {
     box-shadow 0.25s var(--ease);
 }
 .btn:hover:not(:disabled) {
-  background: #b5bde0;
+  background: #a7b1da;
 }
 .btn:active:not(:disabled) {
   transform: scale(0.98);
@@ -209,7 +204,6 @@ button.pill:active {
 .btn-primary:disabled {
   background: var(--soft);
   color: var(--muted);
-  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px var(--line);
 }
 .btn-secondary {
   width: 100%;
