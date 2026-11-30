@@ -4,26 +4,48 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Wordmark } from "../Header";
 
-const ICON = {
-  overview: <path d="M4 13h6V4H4v9zm0 7h6v-4H4v4zm10 0h6v-9h-6v9zm0-16v4h6V4h-6z" />,
-  send: <path d="M7 17L17 7M9 7h8v8" />,
-  receive: <path d="M17 7L7 17M15 17H7V9" />,
-  out: <path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 16l-4-4 4-4M6 12h10" />,
-};
-
-const NAV = [
-  { href: "/dashboard", label: "Overview", icon: ICON.overview },
-  { href: "/dashboard/send", label: "Send", icon: ICON.send },
-  { href: "/dashboard/get-paid", label: "Get paid", icon: ICON.receive },
-];
-
-function Icon({ d }: { d: React.ReactNode }) {
+// Icons are built from separate parts so each can move on its own (see .ico-* in globals.css):
+// Overview's four panels swap sizes, Send's arrow launches up-right, Get paid's arrow drops
+// down-left, Sign out's arrow slides toward the door.
+function OverviewIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      {d}
+    <svg className="ico ico-grid" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
+      {/* Attributes are the resting layout (fallback); CSS animates y/height where supported. */}
+      <rect className="g-a" x="4" y="4" width="6" height="9" rx="1.5" />
+      <rect className="g-b" x="4" y="16" width="6" height="4" rx="1.5" />
+      <rect className="g-c" x="14" y="4" width="6" height="4" rx="1.5" />
+      <rect className="g-d" x="14" y="11" width="6" height="9" rx="1.5" />
     </svg>
   );
 }
+
+function ArrowIcon({ kind }: { kind: "send" | "receive" }) {
+  return (
+    <svg className={`ico ico-${kind}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <g className="arrow">{kind === "send" ? <path d="M7 17L17 7M9 7h8v8" /> : <path d="M17 7L7 17M15 17H7V9" />}</g>
+    </svg>
+  );
+}
+
+function SignOutIcon() {
+  return (
+    <svg className="ico ico-out" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3" />
+      <g className="arrow">
+        <path d="M10 16l-4-4 4-4M6 12h10" />
+      </g>
+    </svg>
+  );
+}
+
+const NAV = [
+  { href: "/dashboard", label: "Overview", icon: <OverviewIcon /> },
+  { href: "/dashboard/send", label: "Send", icon: <ArrowIcon kind="send" /> },
+  { href: "/dashboard/get-paid", label: "Get paid", icon: <ArrowIcon kind="receive" /> },
+];
+
+const ROW = 44; // h-11
+const GAP = 4; // gap-1
 
 export function Sidebar({ name, email }: { name: string; email: string }) {
   const path = usePathname();
@@ -37,10 +59,11 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
     router.refresh();
   }
 
-  const active = (href: string) => (href === "/dashboard" ? path === href : path.startsWith(href));
+  const isActive = (href: string) => (href === "/dashboard" ? path === href : path.startsWith(href));
+  const current = NAV.findIndex((n) => isActive(n.href));
   const item = (on: boolean) =>
-    `flex items-center gap-3 h-11 px-3 rounded-[14px] text-[15px] transition-colors duration-200 ${
-      on ? "bg-soft text-ink font-medium" : "text-muted hover:text-ink hover:bg-soft/70"
+    `nav-item relative z-[1] flex items-center gap-3 h-11 px-3 rounded-[14px] text-[15px] transition-colors duration-300 ${
+      on ? "text-ink font-medium" : "text-muted hover:text-ink"
     }`;
 
   return (
@@ -50,10 +73,16 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
         <Link href="/" aria-label="Puffin home" className="px-3">
           <Wordmark size={24} />
         </Link>
-        <nav className="mt-10 flex flex-col gap-1">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className={item(active(n.href))}>
-              <Icon d={n.icon} />
+        <nav className="relative mt-10 flex flex-col gap-1">
+          {/* One highlight that glides to whichever item is open */}
+          <span
+            aria-hidden
+            className="absolute left-0 right-0 top-0 h-11 rounded-[14px] bg-soft transition-[transform,opacity] duration-500 ease-[var(--ease)]"
+            style={{ transform: `translateY(${Math.max(current, 0) * (ROW + GAP)}px)`, opacity: current < 0 ? 0 : 1 }}
+          />
+          {NAV.map((n, i) => (
+            <Link key={n.href} href={n.href} data-active={i === current} className={item(i === current)}>
+              {n.icon}
               {n.label}
             </Link>
           ))}
@@ -69,8 +98,8 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
               <div className="text-[12px] text-muted truncate">{email}</div>
             </div>
           </div>
-          <button onClick={signOut} disabled={leaving} className={`${item(false)} w-full`}>
-            <Icon d={ICON.out} />
+          <button onClick={signOut} disabled={leaving} className={`${item(false)} w-full hover:bg-soft`}>
+            <SignOutIcon />
             {leaving ? "Signing out…" : "Sign out"}
           </button>
         </div>
@@ -82,15 +111,20 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
           <Link href="/" aria-label="Puffin home">
             <Wordmark size={21} />
           </Link>
-          <button onClick={signOut} disabled={leaving} className="h-9 px-3 -mr-3 inline-flex items-center gap-2 text-[14px] text-muted">
-            <Icon d={ICON.out} />
+          <button onClick={signOut} disabled={leaving} className="nav-item h-9 px-3 -mr-3 inline-flex items-center gap-2 text-[14px] text-muted">
+            <SignOutIcon />
             {leaving ? "…" : "Sign out"}
           </button>
         </div>
         <nav className="flex gap-1 px-3 pb-2 overflow-x-auto">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className={`${item(active(n.href))} h-9 shrink-0 text-[14px]`}>
-              <Icon d={n.icon} />
+          {NAV.map((n, i) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              data-active={i === current}
+              className={`${item(i === current)} h-9 shrink-0 text-[14px] ${i === current ? "bg-soft" : ""}`}
+            >
+              {n.icon}
               {n.label}
             </Link>
           ))}
