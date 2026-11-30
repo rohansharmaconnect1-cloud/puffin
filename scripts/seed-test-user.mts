@@ -39,7 +39,7 @@ const userId = randomUUID();
 const userWallet = fakeWallet();
 write("users", [
   ...oldUsers.filter((u) => u.email !== EMAIL),
-  { id: userId, email: EMAIL, name: "Sam", passwordHash: hashPassword(password), wallet: userWallet, test: true, createdAt: Date.now() },
+  { id: userId, email: EMAIL, name: "Sam", passwordHash: hashPassword(password), wallet: userWallet, country: "us", test: true, createdAt: Date.now() },
 ]);
 
 // 3. Saved people

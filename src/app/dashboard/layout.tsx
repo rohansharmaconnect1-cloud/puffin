@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getSessionUser } from "@/lib/auth";
+import { getSessionUser, publicProfile } from "@/lib/auth";
 import { Sidebar } from "@/components/dashboard/Sidebar";
 
 // The shell (white page, left panel space) is static; the signed-in panel streams in.
@@ -16,5 +16,5 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
 
 async function SignedInSidebar() {
   const user = await getSessionUser();
-  return user ? <Sidebar name={user.name} email={user.email} /> : null;
+  return user ? <Sidebar profile={publicProfile(user)} /> : null;
 }

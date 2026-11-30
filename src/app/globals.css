@@ -232,6 +232,11 @@ button.pill:active {
 .btn:hover:not(:disabled) {
   background: #a7b1da;
 }
+.btn:disabled {
+  background: var(--soft);
+  color: var(--muted);
+  cursor: default;
+}
 .btn:active:not(:disabled) {
   transform: scale(0.98);
 }
@@ -492,6 +497,58 @@ button.pill:active {
 
 /* Sign out: the arrow slides toward the door */
 .nav-item:hover .ico-out .arrow { transform: translateX(-2.5px); }
+
+/* Settings popup: the page dims and blurs, the sheet rises out of a soft blur */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  visibility: hidden;
+  transition: visibility 0s linear 0.42s;
+}
+.modal.open {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 12, 20, 0.24);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 0.42s var(--ease);
+}
+.modal.open .scrim {
+  opacity: 1;
+}
+.sheet {
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 30px 80px -20px rgba(10, 20, 60, 0.35);
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  filter: blur(6px);
+  transition:
+    opacity 0.42s var(--ease),
+    transform 0.42s var(--ease),
+    filter 0.42s var(--ease);
+}
+.modal.open .sheet {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+/* Gear turns a little on hover */
+.nav-item .ico-gear {
+  transition: transform 0.6s var(--ease);
+}
+.nav-item:hover .ico-gear,
+.nav-item[data-active="true"] .ico-gear {
+  transform: rotate(60deg);
+}
 
 /* Fold open/shut: height eases via grid rows, content clears out of a soft blur */
 .expand {

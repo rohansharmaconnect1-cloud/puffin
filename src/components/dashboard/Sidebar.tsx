@@ -1,8 +1,20 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import type { Profile } from "@/lib/auth";
 import { Wordmark } from "../Header";
+import { Avatar } from "./Avatar";
+import { Settings } from "./Settings";
+
+function GearIcon() {
+  return (
+    <svg className="ico ico-gear" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
 
 // Icons are built from separate parts so each can move on its own (see .ico-* in globals.css):
 // Overview's four panels swap sizes, Send's arrow launches up-right, Get paid's arrow drops
@@ -47,10 +59,17 @@ const NAV = [
 const ROW = 44; // h-11
 const GAP = 4; // gap-1
 
-export function Sidebar({ name, email }: { name: string; email: string }) {
+export function Sidebar({ profile }: { profile: Profile }) {
   const path = usePathname();
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [session, setSession] = useState(0);
+  const openSettings = () => {
+    setSession((n) => n + 1);
+    setSettingsOpen(true);
+  };
+  const closeSettings = useCallback(() => setSettingsOpen(false), []);
 
   async function signOut() {
     setLeaving(true);
@@ -88,16 +107,22 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
           ))}
         </nav>
 
-        <div className="mt-auto">
-          <div className="flex items-center gap-3 px-3 py-3">
-            <span className="size-9 shrink-0 rounded-full bg-puffin-soft text-puffin grid place-items-center text-[14px] font-medium">
-              {name.slice(0, 1).toUpperCase()}
-            </span>
+        <div className="mt-auto flex flex-col gap-1">
+          <button
+            onClick={openSettings}
+            aria-label="Open settings"
+            className="nav-item flex items-center gap-3 px-2 py-2.5 mb-2 rounded-[16px] text-left hover:bg-soft transition-colors duration-300"
+          >
+            <Avatar name={profile.name} src={profile.avatarUrl} country={profile.country} size={40} />
             <div className="min-w-0">
-              <div className="text-[14px] font-medium truncate">{name}</div>
-              <div className="text-[12px] text-muted truncate">{email}</div>
+              <div className="text-[14px] font-medium truncate">{profile.name}</div>
+              <div className="text-[12px] text-muted truncate">{profile.email}</div>
             </div>
-          </div>
+          </button>
+          <button onClick={openSettings} data-active={settingsOpen} className={`${item(settingsOpen)} w-full hover:bg-soft ${settingsOpen ? "bg-soft" : ""}`}>
+            <GearIcon />
+            Settings
+          </button>
           <button onClick={signOut} disabled={leaving} className={`${item(false)} w-full hover:bg-soft`}>
             <SignOutIcon />
             {leaving ? "Signing out…" : "Sign out"}
@@ -111,10 +136,15 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
           <Link href="/" aria-label="Puffin home">
             <Wordmark size={21} />
           </Link>
-          <button onClick={signOut} disabled={leaving} className="nav-item h-9 px-3 -mr-3 inline-flex items-center gap-2 text-[14px] text-muted">
-            <SignOutIcon />
-            {leaving ? "…" : "Sign out"}
-          </button>
+          <div className="flex items-center gap-1 -mr-2">
+            <button onClick={signOut} disabled={leaving} className="nav-item h-9 px-3 inline-flex items-center gap-2 text-[14px] text-muted">
+              <SignOutIcon />
+              {leaving ? "…" : "Sign out"}
+            </button>
+            <button onClick={openSettings} aria-label="Open settings" className="nav-item p-1 rounded-full">
+              <Avatar name={profile.name} src={profile.avatarUrl} country={profile.country} size={32} />
+            </button>
+          </div>
         </div>
         <nav className="flex gap-1 px-3 pb-2 overflow-x-auto">
           {NAV.map((n, i) => (
@@ -130,6 +160,8 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
           ))}
         </nav>
       </header>
+
+      <Settings open={settingsOpen} session={session} onClose={closeSettings} profile={profile} />
     </>
   );
 }

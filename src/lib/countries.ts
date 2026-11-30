@@ -1,0 +1,30 @@
+// Countries offered for the profile flag. Puffin's payout countries first, then common sender countries.
+export const COUNTRIES = [
+  { iso: "br", name: "Brazil" },
+  { iso: "mx", name: "Mexico" },
+  { iso: "ar", name: "Argentina" },
+  { iso: "co", name: "Colombia" },
+  { iso: "ng", name: "Nigeria" },
+  { iso: "id", name: "Indonesia" },
+  { iso: "us", name: "United States" },
+  { iso: "ca", name: "Canada" },
+  { iso: "gb", name: "United Kingdom" },
+  { iso: "ie", name: "Ireland" },
+  { iso: "de", name: "Germany" },
+  { iso: "fr", name: "France" },
+  { iso: "es", name: "Spain" },
+  { iso: "pt", name: "Portugal" },
+  { iso: "in", name: "India" },
+  { iso: "ph", name: "Philippines" },
+  { iso: "ke", name: "Kenya" },
+  { iso: "gh", name: "Ghana" },
+  { iso: "za", name: "South Africa" },
+  { iso: "ae", name: "United Arab Emirates" },
+  { iso: "au", name: "Australia" },
+  { iso: "jp", name: "Japan" },
+  { iso: "sg", name: "Singapore" },
+  { iso: "cl", name: "Chile" },
+  { iso: "pe", name: "Peru" },
+] as const;
+
+export const isCountry = (iso: string) => COUNTRIES.some((c) => c.iso === iso);

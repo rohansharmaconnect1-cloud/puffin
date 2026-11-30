@@ -2,7 +2,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { readTable } from "./db";
+import { readTable, writeTable } from "./db";
 import { checkPassword } from "./password";
 
 export type User = {
@@ -12,6 +12,8 @@ export type User = {
   passwordHash: string;
   wallet?: string; // payments sent from this wallet show up in the dashboard
   test?: boolean; // seeded test account with sample data
+  country?: string; // ISO code, shown as a small flag on the profile picture
+  avatar?: number; // version (upload time) of the saved profile picture, if any
   createdAt: number;
 };
 
@@ -76,3 +78,27 @@ export const cookieOptions = (maxAge: number) => ({
   path: "/",
   maxAge,
 });
+
+type Editable = Partial<Pick<User, "name" | "country" | "wallet" | "avatar" | "passwordHash">>;
+
+export function updateUser(id: string, patch: Editable): User | null {
+  const users = listUsers();
+  const i = users.findIndex((u) => u.id === id);
+  if (i < 0) return null;
+  users[i] = { ...users[i], ...patch };
+  writeTable("users", users);
+  return users[i];
+}
+
+// What the browser is allowed to know about the signed-in account.
+export function publicProfile(u: User) {
+  return {
+    name: u.name,
+    email: u.email,
+    country: u.country ?? "",
+    wallet: u.wallet ?? "",
+    avatarUrl: u.avatar ? `/api/avatar/${u.id}?v=${u.avatar}` : "",
+    test: !!u.test,
+  };
+}
+export type Profile = ReturnType<typeof publicProfile>;
