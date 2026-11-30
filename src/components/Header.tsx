@@ -28,7 +28,7 @@ export function Header() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 px-4 pt-4 flex justify-center">
+    <header className="fixed inset-x-0 top-0 z-30 px-5 pt-6 flex justify-center pointer-events-none [&>nav]:pointer-events-auto">
       <nav
         className={`w-full md:w-auto h-[64px] pl-7 pr-2 flex items-center gap-2 rounded-full transition-[background,box-shadow,backdrop-filter] duration-500 ${
           scrolled

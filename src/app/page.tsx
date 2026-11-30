@@ -16,8 +16,10 @@ export default function Home() {
     <main className="overflow-x-clip">
       <Header />
 
-      {/* Hero */}
-      <section id="send" className="mx-auto max-w-[1200px] px-6 pt-12 md:pt-24 pb-24 md:pb-32 grid lg:grid-cols-[1fr_440px] gap-14 lg:gap-20 items-center">
+      {/* Hero: a white rounded box sitting in a thin grey frame */}
+      <div className="bg-[#eceef2] p-2 md:p-2.5">
+      <div className="sq bg-white shadow-[0_0_0_1px_rgba(10,10,11,0.05)]" style={{ ["--r" as string]: "28px" }}>
+      <section id="send" className="mx-auto max-w-[1200px] px-6 pt-32 md:pt-40 pb-20 md:pb-28 grid lg:grid-cols-[1fr_440px] gap-14 lg:gap-20 items-center">
         <div>
           <div className="rise badge" aria-label="Live on Celo">
             <span className="live-dot" />
@@ -56,9 +58,11 @@ export default function Home() {
           </dl>
         </div>
       </section>
+      </div>
+      </div>
 
       {/* How it works */}
-      <section id="how" className="border-t border-line">
+      <section id="how">
         <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32">
           <Reveal>
             <SectionTitle eyebrow="How it works" title="How a payment moves." />
