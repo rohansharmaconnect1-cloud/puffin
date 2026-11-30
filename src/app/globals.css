@@ -1,26 +1,302 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #ffffff;
+  --ink: #0b0b0c;
+  --muted: #6e6e73;
+  --faint: #b4b4b9;
+  --line: rgba(11, 11, 12, 0.08);
+  --soft: #f4f4f5;
+  --puffin: #2f5fe0;
+  --puffin-soft: #eef3ff;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-puffin: var(--puffin);
+  --color-puffin-soft: var(--puffin-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  background: var(--bg);
+  color: var(--ink);
+}
+body {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--puffin-soft);
+  color: var(--ink);
+}
+
+/* Continuous ("Apple") corners: the straight edge eases into the curve instead of meeting
+   a circular arc. Browsers with corner-shape get a squircle; others fall back to a radius. */
+.sq {
+  border-radius: var(--r, 24px);
+}
+@supports (corner-shape: squircle) {
+  .sq {
+    corner-shape: squircle;
+    border-radius: calc(var(--r, 24px) * 1.7);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.card-shadow {
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 12px 40px -12px rgba(0, 0, 0, 0.12);
+}
+
+/* Pay card parts */
+.field {
+  --r: 22px;
+  background: var(--soft);
+  padding: 16px 18px;
+  border-radius: var(--r);
+  transition: background 0.2s ease;
+}
+@supports (corner-shape: squircle) {
+  .field {
+    corner-shape: squircle;
+    border-radius: calc(var(--r) * 1.7);
+  }
+}
+.field:focus-within {
+  background: #efeff1;
+}
+.field-label {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.field-foot {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 8px;
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  box-shadow: 0 0 0 1px var(--line);
+  transition: transform 0.15s ease;
+}
+button.pill:active {
+  transform: scale(0.97);
+}
+.swap-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 1px var(--line);
+  font-size: 14px;
+  color: var(--muted);
+  z-index: 1;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 240px;
+  background: #fff;
+  padding: 6px;
+  z-index: 10;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 16px 48px -12px rgba(0, 0, 0, 0.2);
+  animation: pop 0.16s ease-out;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 10px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.menu-item:hover,
+.menu-item[aria-selected="true"] {
+  background: var(--soft);
+}
+.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  font-size: 17px;
+  transition:
+    transform 0.15s ease,
+    opacity 0.2s ease,
+    background 0.2s ease;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #222226;
+}
+.btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.btn-primary:disabled {
+  background: var(--soft);
+  color: var(--muted);
+}
+.btn-secondary {
+  width: 100%;
+  height: 52px;
+  border-radius: 999px;
+  background: var(--soft);
+  font-weight: 600;
+}
+.chip {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--soft);
+  letter-spacing: 0.04em;
+}
+.chip:hover {
+  background: #ebebed;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px var(--line);
+  font-family: var(--font-geist-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tag-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--puffin);
+}
+.hatch {
+  height: 28px;
+  border-block: 1px solid var(--line);
+  background-image: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 4px);
+}
+
+/* Motion */
+.digit-in {
+  display: inline-block;
+  animation: digit-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes digit-in {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.12em);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+.fade-in {
+  animation: fade-in 0.24s ease-out both;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.9em;
+  margin-left: 2px;
+  translate: 0 0.12em;
+  background: var(--puffin);
+  border-radius: 2px;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 99px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.reveal {
+  animation: reveal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
