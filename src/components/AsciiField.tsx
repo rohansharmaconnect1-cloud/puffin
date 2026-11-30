@@ -61,24 +61,33 @@ export function AsciiField({ shape, className = "" }: { shape: Shape; className?
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let visible = false;
     let frame = 0;
-    const draw = () => {
-      frame = 0;
+    let target = 0; // where scroll says the art should be
+    let shown = 0; // where it is now; eases toward target so fast scrolls stay smooth
+    const progress = () => {
       const rect = el.getBoundingClientRect();
       // 0 when the panel enters from below, ~1 when it leaves at the top.
-      const progress = 1 - (rect.top + rect.height) / (window.innerHeight + rect.height);
-      el.textContent = render(shape, progress * 6);
+      return 1 - (rect.top + rect.height) / (window.innerHeight + rect.height);
     };
-    const onScroll = () => {
-      if (visible && !frame) frame = requestAnimationFrame(draw);
+    const draw = (now: number) => {
+      target = progress() * 11;
+      shown += (target - shown) * 0.12;
+      // A slow idle drift keeps it alive between scrolls; scroll pushes it much harder.
+      el.textContent = render(shape, shown + (still ? 0 : now / 2600));
+      frame = visible && !still ? requestAnimationFrame(draw) : 0;
     };
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (visible) onScroll();
+      if (visible && !frame) frame = requestAnimationFrame(draw);
     });
     io.observe(el);
-    draw();
+    shown = target = progress() * 11;
+    el.textContent = render(shape, shown);
+    const onScroll = () => {
+      if (still && visible) el.textContent = render(shape, progress() * 11);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       io.disconnect();
@@ -91,7 +100,7 @@ export function AsciiField({ shape, className = "" }: { shape: Shape; className?
     <pre
       ref={ref}
       aria-hidden
-      className={`pointer-events-none select-none font-mono text-[11px] leading-[11px] text-[#c3c7d3] ${className}`}
+      className={`pointer-events-none select-none ascii font-mono text-[11px] leading-[11px] ${className}`}
     />
   );
 }

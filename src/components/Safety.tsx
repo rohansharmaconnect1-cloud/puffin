@@ -89,6 +89,6 @@ function Dot({ ok }: { ok?: boolean }) {
   return ok ? (
     <span className="size-4 rounded-full bg-puffin text-white grid place-items-center text-[10px]">✓</span>
   ) : (
-    <span className="size-2 rounded-full bg-puffin" />
+    <span className="live-dot" />
   );
 }

@@ -10,6 +10,7 @@
   --page: #e5e7ec;
   --puffin: #2853c9;
   --puffin-soft: #e7eefc;
+  --live: #7cc7a0;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -421,6 +422,15 @@ button.pill:active {
   filter: blur(0);
 }
 
+/* ASCII art: deep blue at the core fading to a pale periwinkle at the edges. */
+.ascii {
+  background: radial-gradient(closest-side, #2853c9 0%, #3d65d4 40%, #7b95e2 70%, #c3cff2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0.9;
+}
+
 /* The moving dot on the how-it-works rail */
 .rail {
   position: relative;
@@ -449,17 +459,18 @@ button.pill:active {
 }
 .live-dot {
   position: relative;
+  flex: none;
   width: 7px;
   height: 7px;
   border-radius: 99px;
-  background: var(--puffin);
+  background: var(--live);
 }
 .live-dot::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 99px;
-  background: var(--puffin);
+  background: var(--live);
   animation: ping 2s var(--ease) infinite;
 }
 @keyframes ping {
