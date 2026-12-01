@@ -3,14 +3,15 @@
 // and pays out. A payment can only ever be processed once.
 import { decodeFunctionData, erc20Abi, formatUnits, getAddress, isHash, parseEventLogs, type Hex } from "viem";
 import { TOKENS } from "../../../../agent/constants";
-import { agent, publicClient } from "../../../../agent/chain";
-import { MAX_USD, MIN_USD, convertAndPay, refund } from "../../../../agent/execute";
 import { decodeMemo } from "../../../../agent/memo";
 import { getPayment, savePayment, type PaymentRecord } from "@/lib/store";
 
 const inFlight = new Set<string>();
 
 export async function POST(req: Request) {
+  // Loaded per request (not at build time): the agent's wallet code needs secrets that only exist at runtime.
+  const { agent, publicClient } = await import("../../../../agent/chain");
+  const { MAX_USD, MIN_USD, convertAndPay, refund } = await import("../../../../agent/execute");
   const { txHash } = (await req.json().catch(() => ({}))) as { txHash?: string };
   if (!txHash || !isHash(txHash)) return Response.json({ error: "Missing transaction hash" }, { status: 400 });
   const id = txHash.toLowerCase();
