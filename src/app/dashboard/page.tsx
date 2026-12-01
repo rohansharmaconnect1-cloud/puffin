@@ -22,8 +22,8 @@ export default async function Dashboard() {
   const user = await getSessionUser();
   if (!user) redirect("/signin");
 
-  const payments = paymentsForUser(user);
-  const saved = listRecipients(user.id);
+  const payments = await paymentsForUser(user);
+  const saved = await listRecipients(user.id);
   const names = new Map(saved.map((r) => [r.wallet.toLowerCase(), r.name]));
 
   // What the chart plots: every payment that cost money, as (time, dollars).

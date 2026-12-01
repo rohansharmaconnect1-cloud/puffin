@@ -9,14 +9,14 @@ export async function GET(req: Request) {
   if (!user) return Response.json({ error: "Sign in first." }, { status: 401 });
 
   const origin = new URL(req.url).origin;
-  const names = new Map(listRecipients(user.id).map((r) => [r.wallet.toLowerCase(), r.name]));
+  const names = new Map((await listRecipients(user.id)).map((r) => [r.wallet.toLowerCase(), r.name]));
   const cell = (v: string | number) => {
     const s = String(v);
     // Quote everything; neutralize leading =,+,-,@ so spreadsheets don't run it as a formula.
     return `"${(/^[=+\-@]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
   };
 
-  const rows = paymentsForUser(user).map((p) => {
+  const rows = (await paymentsForUser(user)).map((p) => {
     const t = TOKENS[p.currency as LocalSymbol];
     const usd = Number(p.amountUsd);
     const got = p.received ? Number(p.received) : null;

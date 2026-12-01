@@ -17,6 +17,7 @@
   "dependencies": {
     "@altananetwork/sdk": "^1.2.0",
     "@celo/attribution-tags": "^0.7.0",
+    "@supabase/supabase-js": "^2.120.0",
     "dotenv": "^18.0.10",
     "next": "16.4.6",
     "qrcode": "^1.5.4",

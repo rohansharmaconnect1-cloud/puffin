@@ -16,7 +16,7 @@ export default async function SendPage({ searchParams }: PageProps<"/dashboard/s
   const user = await getSessionUser();
   if (!user) redirect("/signin");
 
-  const people = listRecipients(user.id).map((r) => {
+  const people = (await listRecipients(user.id)).map((r) => {
     const t = TOKENS[r.currency];
     return { ...r, code: t.currency, iso: t.iso ?? "" };
   });

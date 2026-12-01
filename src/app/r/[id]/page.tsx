@@ -14,7 +14,7 @@ export const instant = false;
 
 export default async function Receipt({ params }: PageProps<"/r/[id]">) {
   const { id } = await params;
-  const p = id === "demo" ? SAMPLE : getPayment(id);
+  const p = id === "demo" ? SAMPLE : await getPayment(id);
   if (!p) notFound();
   // Test-account payments are made up, so they get no chain links.
   const sample = id === "demo" || !!p.sample;

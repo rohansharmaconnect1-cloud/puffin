@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   if (!txHash || !isHash(txHash)) return Response.json({ error: "Missing transaction hash" }, { status: 400 });
   const id = txHash.toLowerCase();
 
-  const existing = getPayment(id);
+  const existing = await getPayment(id);
   if (existing) return Response.json(existing);
   if (inFlight.has(id)) return Response.json({ id, status: "processing" });
   inFlight.add(id);
@@ -60,14 +60,14 @@ export async function POST(req: Request) {
       createdAt: Date.now(),
       updatedAt: Date.now(),
     };
-    savePayment(rec);
+    await savePayment(rec);
 
     const usd = Number(amountUsd);
     if (!(usd >= MIN_USD && usd <= MAX_USD)) {
       rec.refundHash = await refund(rec.payer as Hex, value);
       rec.status = "refunded";
       rec.error = `Amount must be between $${MIN_USD} and $${MAX_USD}`;
-      savePayment(rec);
+      await savePayment(rec);
       return Response.json(rec);
     }
 
@@ -88,7 +88,7 @@ export async function POST(req: Request) {
         rec.error += ` | refund failed: ${(re as Error).message}`;
       }
     }
-    savePayment(rec);
+    await savePayment(rec);
     return Response.json(rec);
   } catch (e) {
     return Response.json({ error: (e as Error).message }, { status: 500 });

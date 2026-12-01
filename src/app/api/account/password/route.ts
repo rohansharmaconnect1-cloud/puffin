@@ -13,6 +13,6 @@ export async function POST(req: Request) {
     return Response.json({ error: "Use at least 8 characters." }, { status: 400 });
   if (next === current) return Response.json({ error: "Pick a different password." }, { status: 400 });
 
-  updateUser(user.id, { passwordHash: hashPassword(next) });
+  await updateUser(user.id, { passwordHash: hashPassword(next) });
   return Response.json({ ok: true });
 }

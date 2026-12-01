@@ -17,6 +17,6 @@ export async function PATCH(req: Request) {
   if (country && !isCountry(country)) return Response.json({ error: "Pick a country from the list." }, { status: 400 });
   if (wallet && !isAddress(wallet)) return Response.json({ error: "That wallet address doesn't look right." }, { status: 400 });
 
-  const next = updateUser(user.id, { name, country: country || undefined, wallet: wallet || undefined });
+  const next = await updateUser(user.id, { name, country: country || undefined, wallet: wallet || undefined });
   return Response.json(publicProfile(next!));
 }

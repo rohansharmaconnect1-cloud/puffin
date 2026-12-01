@@ -9,6 +9,7 @@ import "dotenv/config";
 import { randomBytes, randomUUID } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { createClient } from "@supabase/supabase-js";
 import { hashPassword } from "../src/lib/password";
 
 const DATA = process.env.PUFFIN_DATA_DIR || path.join(process.cwd(), "data");
@@ -37,10 +38,8 @@ const oldUsers = read<Row[]>("users", []);
 const old = oldUsers.find((u) => u.email === EMAIL);
 const userId = randomUUID();
 const userWallet = fakeWallet();
-write("users", [
-  ...oldUsers.filter((u) => u.email !== EMAIL),
-  { id: userId, email: EMAIL, name: "Sam", passwordHash: hashPassword(password), wallet: userWallet, country: "us", test: true, createdAt: Date.now() },
-]);
+const user = { id: userId, email: EMAIL, name: "Sam", passwordHash: hashPassword(password), wallet: userWallet, country: "us", test: true, createdAt: Date.now() };
+write("users", [...oldUsers.filter((u) => u.email !== EMAIL), user]);
 
 // 3. Saved people
 const people = [
@@ -90,7 +89,46 @@ const keep = Object.fromEntries(
 );
 write("sample-payments", { ...keep, ...samples });
 
-// 5. Sign-in details for the person testing (gitignored, never printed)
+// 5. Same account in Supabase, when SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY are set in .env.
+//    The old demo account is deleted first; its saved wallets, samples and photo go with it.
+if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+  const check = (r: { error: { message: string } | null }, what: string) => {
+    if (r.error) throw new Error(`Supabase ${what}: ${r.error.message}`);
+  };
+  check(await sb.from("users").delete().eq("email", EMAIL), "delete old demo user");
+  check(
+    await sb.from("users").insert({
+      id: user.id, email: user.email, name: user.name, password_hash: user.passwordHash,
+      wallet: user.wallet, country: user.country, test: true, created_at: user.createdAt,
+    }),
+    "insert demo user",
+  );
+  check(
+    await sb.from("recipients").insert(
+      people.map((p) => ({ id: p.id, user_id: userId, name: p.name, wallet: p.wallet, currency: p.currency, created_at: Date.now() })),
+    ),
+    "insert saved wallets",
+  );
+  check(
+    await sb.from("payments").insert(
+      Object.values(samples).map((s) => {
+        const p = s as Record<string, unknown>;
+        return {
+          id: p.id, status: p.status, payer: p.payer, recipient: p.recipient, currency: p.currency,
+          amount_usd: p.amountUsd, received: p.received ?? null, created_at: p.createdAt, updated_at: p.updatedAt,
+          sample: true, user_id: userId,
+        };
+      }),
+    ),
+    "insert sample payments",
+  );
+  console.log("Demo account written to Supabase too.");
+} else {
+  console.log("No Supabase keys in .env, so the demo account is in local files only.");
+}
+
+// 6. Sign-in details for the person testing (gitignored, never printed)
 writeFileSync(
   path.join(DATA, "test-account.txt"),
   `Puffin local test account (sample data only)\n\nSign in at: http://localhost:3010/signin\nEmail:     ${EMAIL}\nPassword:  ${password}\n`,

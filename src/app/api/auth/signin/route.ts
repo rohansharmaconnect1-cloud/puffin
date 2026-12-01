@@ -7,7 +7,7 @@ export async function POST(req: Request) {
   const password = typeof body.password === "string" ? body.password.slice(0, 200) : "";
   if (!email || !password) return NextResponse.json({ error: "Enter your email and password." }, { status: 400 });
 
-  const user = verifyLogin(email, password);
+  const user = await verifyLogin(email, password);
   if (!user) return NextResponse.json({ error: "That email and password don't match." }, { status: 401 });
 
   const session = createSession(user.id);

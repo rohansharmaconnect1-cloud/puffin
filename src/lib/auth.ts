@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { readTable, writeTable } from "./db";
+import { db, must } from "./supabase";
 import { checkPassword } from "./password";
 
 export type User = {
@@ -28,17 +29,45 @@ function secret() {
 
 const sign = (data: string) => createHmac("sha256", secret()).update(data).digest("base64url");
 
-export function listUsers(): User[] {
-  return readTable<User[]>("users", []);
+// ---- Storage: Supabase when configured, local JSON otherwise ----
+type Row = {
+  id: string;
+  email: string;
+  name: string;
+  password_hash: string;
+  wallet: string | null;
+  country: string | null;
+  avatar: number | null;
+  test: boolean;
+  created_at: number;
+};
+const fromRow = (r: Row): User => ({
+  id: r.id,
+  email: r.email,
+  name: r.name,
+  passwordHash: r.password_hash,
+  wallet: r.wallet ?? undefined,
+  country: r.country ?? undefined,
+  avatar: r.avatar ? Number(r.avatar) : undefined,
+  test: r.test || undefined,
+  createdAt: Number(r.created_at),
+});
+
+async function userWhere(field: "id" | "email" | "test", value: string | boolean): Promise<User | null> {
+  const sb = db();
+  if (sb) {
+    const rows = must(await sb.from("users").select("*").eq(field, value).limit(1), "users") as Row[];
+    return rows[0] ? fromRow(rows[0]) : null;
+  }
+  return readTable<User[]>("users", []).find((u) => (field === "test" ? !!u.test === value : u[field] === value)) ?? null;
 }
 
-export function findUserByEmail(email: string) {
-  const e = email.trim().toLowerCase();
-  return listUsers().find((u) => u.email === e);
-}
+export const findUserById = (id: string) => userWhere("id", id);
+export const findDemoUser = () => userWhere("test", true);
+export const findUserByEmail = (email: string) => userWhere("email", email.trim().toLowerCase());
 
-export function verifyLogin(email: string, password: string): User | null {
-  const user = findUserByEmail(email);
+export async function verifyLogin(email: string, password: string): Promise<User | null> {
+  const user = await findUserByEmail(email);
   if (!user) {
     // Same work as a real check so timing doesn't reveal which emails exist.
     checkPassword(password, "scrypt:00000000000000000000000000000000:" + "0".repeat(128));
@@ -68,7 +97,7 @@ export async function getSessionUser(): Promise<User | null> {
   await connection(); // sessions expire, so this must run per request, never at build time
   const uid = readSession((await cookies()).get(SESSION_COOKIE)?.value);
   if (!uid) return null;
-  return listUsers().find((u) => u.id === uid) ?? null;
+  return findUserById(uid);
 }
 
 export const cookieOptions = (maxAge: number) => ({
@@ -81,8 +110,19 @@ export const cookieOptions = (maxAge: number) => ({
 
 type Editable = Partial<Pick<User, "name" | "country" | "wallet" | "avatar" | "passwordHash">>;
 
-export function updateUser(id: string, patch: Editable): User | null {
-  const users = listUsers();
+export async function updateUser(id: string, patch: Editable): Promise<User | null> {
+  const sb = db();
+  if (sb) {
+    const row: Record<string, unknown> = {};
+    if ("name" in patch) row.name = patch.name;
+    if ("country" in patch) row.country = patch.country ?? null;
+    if ("wallet" in patch) row.wallet = patch.wallet ?? null;
+    if ("avatar" in patch) row.avatar = patch.avatar ?? null;
+    if ("passwordHash" in patch) row.password_hash = patch.passwordHash;
+    const rows = must(await sb.from("users").update(row).eq("id", id).select("*"), "updateUser") as Row[];
+    return rows[0] ? fromRow(rows[0]) : null;
+  }
+  const users = readTable<User[]>("users", []);
   const i = users.findIndex((u) => u.id === id);
   if (i < 0) return null;
   users[i] = { ...users[i], ...patch };

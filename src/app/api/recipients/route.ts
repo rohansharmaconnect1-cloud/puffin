@@ -18,17 +18,17 @@ export async function POST(req: Request) {
   if (!isAddress(wallet)) return Response.json({ error: "That wallet address doesn't look right." }, { status: 400 });
   if (!LOCAL_SYMBOLS.includes(currency)) return Response.json({ error: "Pick a currency." }, { status: 400 });
 
-  const existing = listRecipients(user.id);
+  const existing = await listRecipients(user.id);
   if (existing.length >= MAX_PEOPLE) return Response.json({ error: `You can save up to ${MAX_PEOPLE} people.` }, { status: 400 });
   if (existing.some((r) => r.wallet.toLowerCase() === wallet.toLowerCase()))
     return Response.json({ error: "You already saved this wallet." }, { status: 400 });
 
-  return Response.json(addRecipient(user.id, { name, wallet, currency }));
+  return Response.json(await addRecipient(user.id, { name, wallet, currency }));
 }
 
 export async function DELETE(req: Request) {
   const user = await getSessionUser();
   if (!user) return Response.json({ error: "Sign in first." }, { status: 401 });
   const id = new URL(req.url).searchParams.get("id") ?? "";
-  return removeRecipient(user.id, id) ? Response.json({ ok: true }) : Response.json({ error: "Not found" }, { status: 404 });
+  return (await removeRecipient(user.id, id)) ? Response.json({ ok: true }) : Response.json({ error: "Not found" }, { status: 404 });
 }
