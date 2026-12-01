@@ -15,6 +15,43 @@ const RANGES = [
 ] as const;
 type RangeKey = (typeof RANGES)[number]["key"];
 
+// Rounded line through the points (monotone cubic, Fritsch–Carlson): curves smoothly but never
+// overshoots, so a running total never appears to dip or rise past its real value.
+function smoothPath(p: [number, number][]): string {
+  const n = p.length;
+  if (n < 2) return n ? `M${p[0][0]},${p[0][1]}` : "";
+  const dx: number[] = [];
+  const m: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    dx[i] = p[i + 1][0] - p[i][0];
+    m[i] = dx[i] === 0 ? 0 : (p[i + 1][1] - p[i][1]) / dx[i];
+  }
+  const t: number[] = [m[0]];
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;
+  t[n - 1] = m[n - 2];
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) {
+      t[i] = t[i + 1] = 0;
+      continue;
+    }
+    const a = t[i] / m[i];
+    const b = t[i + 1] / m[i];
+    const s = a * a + b * b;
+    if (s > 9) {
+      const k = 3 / Math.sqrt(s);
+      t[i] = k * a * m[i];
+      t[i + 1] = k * b * m[i];
+    }
+  }
+  const f = (v: number) => v.toFixed(1);
+  let d = `M${f(p[0][0])},${f(p[0][1])}`;
+  for (let i = 0; i < n - 1; i++) {
+    const h = dx[i] / 3;
+    d += ` C${f(p[i][0] + h)},${f(p[i][1] + h * t[i])} ${f(p[i + 1][0] - h)},${f(p[i + 1][1] - h * t[i + 1])} ${f(p[i + 1][0])},${f(p[i + 1][1])}`;
+  }
+  return d;
+}
+
 const W = 600;
 const H = 180;
 const PAD_TOP = 14;
@@ -45,7 +82,7 @@ export function SpendChart({ payments, now }: { payments: Point[]; now: number }
     const max = Math.max(run, 1);
     const x = (t: number) => ((t - start) / (now - start)) * W;
     const y = (v: number) => H - (v / max) * (H - PAD_TOP);
-    const line = pts.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+    const line = smoothPath(pts.map((p) => [x(p.t), y(p.v)]));
     const area = `${line} L${W},${H} L0,${H} Z`;
 
     return {
