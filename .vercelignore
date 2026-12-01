@@ -1,0 +1,7 @@
+.env
+.env.*
+data
+research
+.next
+node_modules
+success-screen.jpg
