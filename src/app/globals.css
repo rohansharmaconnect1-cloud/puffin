@@ -571,6 +571,13 @@ button.pill:active {
   animation: rise 0.6s var(--ease) both;
 }
 
+/* Chart hover marks glide between points */
+.glide {
+  transition:
+    left 0.35s var(--ease),
+    top 0.35s var(--ease);
+}
+
 /* Spend chart: the line draws in left to right, the fill fades up under it */
 .chart-line {
   stroke-dasharray: 1;

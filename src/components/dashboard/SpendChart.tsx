@@ -60,7 +60,8 @@ const PAD_TOP = 14;
 // payment. One series, so no legend; the headline names it.
 export function SpendChart({ payments, now }: { payments: Point[]; now: number }) {
   const [range, setRange] = useState<RangeKey>("1M");
-  const [hover, setHover] = useState<number | null>(null);
+  const [hover, setHover] = useState<number | null>(null); // last point under the cursor
+  const [active, setActive] = useState(false); // cursor is over the chart
   const box = useRef<HTMLDivElement>(null);
   const r = RANGES.find((x) => x.key === range)!;
 
@@ -108,6 +109,7 @@ export function SpendChart({ payments, now }: { payments: Point[]; now: number }
       if (p.t <= t) idx = i;
     });
     setHover(idx);
+    setActive(true);
   }
 
   const shortTime = (t: number) =>
@@ -147,6 +149,7 @@ export function SpendChart({ payments, now }: { payments: Point[]; now: number }
               onClick={() => {
                 setRange(x.key);
                 setHover(null);
+                setActive(false);
               }}
               className={`relative h-8 w-11 rounded-full transition-colors duration-300 ${range === x.key ? "text-ink" : "text-muted hover:text-ink"}`}
             >
@@ -161,7 +164,7 @@ export function SpendChart({ payments, now }: { payments: Point[]; now: number }
         ref={box}
         className="relative mt-8 h-[180px] cursor-crosshair touch-none select-none"
         onPointerMove={onMove}
-        onPointerLeave={() => setHover(null)}
+        onPointerLeave={() => setActive(false)}
         role="img"
         aria-label={`Running total sent ${r.phrase}: ${usd(data.total)} across ${data.count} payments`}
       >
@@ -187,22 +190,24 @@ export function SpendChart({ payments, now }: { payments: Point[]; now: number }
         </svg>
 
         {/* Crosshair, dot and tooltip in HTML so they stay round and crisp at any width */}
+        {/* They stay mounted after the first hover: positions glide between points, and leaving
+            the chart fades them out in place instead of snapping away. */}
         {hp && (
-          <>
-            <span className="absolute top-0 bottom-0 w-px bg-[var(--line)] pointer-events-none" style={{ left: `${hx}%` }} />
+          <div className={`absolute inset-0 pointer-events-none transition-opacity duration-300 ${active ? "opacity-100" : "opacity-0"}`}>
+            <span className="glide absolute top-0 bottom-0 w-px bg-[var(--line)]" style={{ left: `${hx}%` }} />
             <span
-              className="absolute size-3 -ml-1.5 -mt-1.5 rounded-full bg-white border-2 border-puffin pointer-events-none"
+              className="glide absolute size-3 -ml-1.5 -mt-1.5 rounded-full bg-white border-2 border-puffin"
               style={{ left: `${hx}%`, top: `${hy}%` }}
             />
             <span
-              className="fade-in absolute -translate-x-1/2 -translate-y-full -mt-3 whitespace-nowrap rounded-[10px] bg-ink text-white text-[12px] px-2.5 py-1.5 pointer-events-none z-10"
+              className="glide absolute -translate-x-1/2 -translate-y-full -mt-3 whitespace-nowrap rounded-[10px] bg-ink text-white text-[12px] px-2.5 py-1.5 z-10 tabular-nums"
               style={{ left: `clamp(60px, ${hx}%, calc(100% - 60px))`, top: `${hy}%` }}
             >
               {usd(hp.v)}
               {hp.added > 0 && <span className="text-white/60"> · +{usd(hp.added)}</span>}
               <span className="text-white/60"> · {shortTime(hp.t)}</span>
             </span>
-          </>
+          </div>
         )}
 
         {data.count === 0 && (
