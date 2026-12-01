@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
-import { local, short, usd } from "@/lib/format";
+import { local, requestTime, short, usd } from "@/lib/format";
 import { listRecipients } from "@/lib/recipients";
 import { paymentsForUser, type PaymentRecord } from "@/lib/store";
 import { Flag } from "@/components/Flag";
-import { MonthChart, type Month } from "@/components/dashboard/MonthChart";
+import { SpendChart } from "@/components/dashboard/SpendChart";
 import { People } from "@/components/dashboard/People";
 import { TOKENS, type LocalSymbol } from "../../../agent/constants";
 
@@ -26,22 +26,9 @@ export default async function Dashboard() {
   const saved = listRecipients(user.id);
   const names = new Map(saved.map((r) => [r.wallet.toLowerCase(), r.name]));
 
-  // Last six months, oldest first.
-  const now = new Date();
-  const months: Month[] = Array.from({ length: 6 }, (_, k) => {
-    const start = new Date(now.getFullYear(), now.getMonth() - (5 - k), 1);
-    const end = new Date(start.getFullYear(), start.getMonth() + 1, 1);
-    const inMonth = payments.filter((p) => counts(p) && p.createdAt >= start.getTime() && p.createdAt < end.getTime());
-    return {
-      label: start.toLocaleString("en-US", { month: "short" }),
-      total: inMonth.reduce((s, p) => s + Number(p.amountUsd), 0),
-      count: inMonth.length,
-    };
-  });
-  const [prev, cur] = months.slice(-2);
-  const monthName = now.toLocaleString("en-US", { month: "long" });
-  const prevName = new Date(now.getFullYear(), now.getMonth() - 1, 1).toLocaleString("en-US", { month: "long" });
-  const diff = cur.total - prev.total;
+  // What the chart plots: every payment that cost money, as (time, dollars).
+  const spend = payments.filter(counts).map((p) => ({ t: p.createdAt, usd: Number(p.amountUsd) }));
+  const now = requestTime();
 
   const people = saved.map((r) => {
     const t = TOKENS[r.currency];
@@ -72,14 +59,7 @@ export default async function Dashboard() {
           <div className="flex flex-col gap-6 min-w-0">
             {/* This month */}
             <section className="rise dash-card sq p-6 md:p-7" style={{ ["--r" as string]: "28px", animationDelay: "80ms" }}>
-              <div className="eyebrow">Sent in {monthName}</div>
-              <div className="mt-2 text-[44px] leading-none font-medium tracking-[-0.045em]">{usd(cur.total)}</div>
-              <p className="mt-3 text-[14px] text-muted">
-                {cur.count} payment{cur.count === 1 ? "" : "s"}
-                {prev.total > 0 &&
-                  ` · ${diff === 0 ? `same as ${prevName}` : `${usd(Math.abs(diff))} ${diff > 0 ? "more" : "less"} than ${prevName}`}`}
-              </p>
-              <MonthChart months={months} />
+              <SpendChart payments={spend} now={now} />
             </section>
 
             {/* History */}
