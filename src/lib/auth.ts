@@ -1,10 +1,10 @@
 // Email + password accounts with a signed session cookie. Server-only.
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { readTable, writeTable } from "./db";
 import { db, must } from "./supabase";
-import { checkPassword } from "./password";
+import { checkPassword, hashPassword } from "./password";
 
 export type User = {
   id: string;
@@ -23,7 +23,7 @@ const SESSION_DAYS = 7;
 
 function secret() {
   const s = process.env.SESSION_SECRET;
-  if (!s || s.length < 32) throw new Error("SESSION_SECRET is missing. Run npm run seed-test-user to create one.");
+  if (!s || s.length < 32) throw new Error("SESSION_SECRET is missing. Add a long random string as SESSION_SECRET in .env (and in Vercel).");
   return s;
 }
 
@@ -60,6 +60,33 @@ async function userWhere(field: "id" | "email" | "test", value: string | boolean
     return rows[0] ? fromRow(rows[0]) : null;
   }
   return readTable<User[]>("users", []).find((u) => (field === "test" ? !!u.test === value : u[field] === value)) ?? null;
+}
+
+export async function createUser(input: { name: string; email: string; password: string }): Promise<User> {
+  const user: User = {
+    id: randomUUID(),
+    email: input.email.trim().toLowerCase(),
+    name: input.name.trim(),
+    passwordHash: hashPassword(input.password),
+    createdAt: Date.now(),
+  };
+  const sb = db();
+  if (sb) {
+    must(
+      await sb.from("users").insert({
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        password_hash: user.passwordHash,
+        test: false,
+        created_at: user.createdAt,
+      }),
+      "createUser",
+    );
+    return user;
+  }
+  writeTable("users", [...readTable<User[]>("users", []), user]);
+  return user;
 }
 
 export const findUserById = (id: string) => userWhere("id", id);

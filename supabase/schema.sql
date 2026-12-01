@@ -58,3 +58,8 @@ alter table public.users      enable row level security;
 alter table public.recipients enable row level security;
 alter table public.payments   enable row level security;
 alter table public.avatars    enable row level security;
+
+-- Newer Supabase projects don't grant table access automatically. Only the server (service role)
+-- gets access; the public anon/authenticated roles get none.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.users, public.recipients, public.payments, public.avatars to service_role;
