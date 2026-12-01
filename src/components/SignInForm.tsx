@@ -9,6 +9,21 @@ export function SignInForm() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [demoBusy, setDemoBusy] = useState(false);
+
+  async function tryDemo() {
+    setDemoBusy(true);
+    setError("");
+    const res = await fetch("/api/auth/demo", { method: "POST" }).catch(() => null);
+    if (res?.ok) {
+      router.replace("/dashboard");
+      router.refresh();
+      return;
+    }
+    setError("The demo isn't available right now.");
+    setDemoBusy(false);
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -58,6 +73,14 @@ export function SignInForm() {
         {busy && <span className="spinner" />}
         <span key={String(busy)} className="fade-in">{busy ? "Signing in…" : "Sign in"}</span>
       </button>
+      <div className="flex items-center gap-3 px-3 my-3 text-[12px] text-faint">
+        <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+      </div>
+      <button type="button" onClick={tryDemo} disabled={demoBusy} className="btn-secondary flex items-center justify-center gap-2 transition-colors duration-200 hover:bg-[#ececee]">
+        {demoBusy && <span className="spinner" />}
+        <span key={String(demoBusy)} className="fade-in">{demoBusy ? "Opening the demo…" : "Try the demo"}</span>
+      </button>
+      <p className="px-3 pt-2.5 pb-1 text-center text-[12px] text-muted">Sample data, no real money. No sign-up needed.</p>
     </form>
   );
 }

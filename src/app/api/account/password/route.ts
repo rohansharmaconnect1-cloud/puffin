@@ -4,6 +4,7 @@ import { checkPassword, hashPassword } from "@/lib/password";
 export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) return Response.json({ error: "Sign in first." }, { status: 401 });
+  if (user.test) return Response.json({ error: "The demo account is read-only. Make your own account to change this." }, { status: 403 });
 
   const { current, next } = (await req.json().catch(() => ({}))) as { current?: unknown; next?: unknown };
   if (typeof current !== "string" || !checkPassword(current, user.passwordHash))

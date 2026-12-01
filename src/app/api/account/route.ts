@@ -6,6 +6,7 @@ import { isCountry } from "@/lib/countries";
 export async function PATCH(req: Request) {
   const user = await getSessionUser();
   if (!user) return Response.json({ error: "Sign in first." }, { status: 401 });
+  if (user.test) return Response.json({ error: "The demo account is read-only. Make your own account to change this." }, { status: 403 });
 
   const body = (await req.json().catch(() => ({}))) as { name?: unknown; country?: unknown; wallet?: unknown };
   const name = typeof body.name === "string" ? body.name.trim().slice(0, 40) : user.name;

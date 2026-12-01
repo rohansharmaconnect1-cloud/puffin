@@ -11,6 +11,7 @@ const dir = path.join(DATA_DIR, "avatars");
 export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) return Response.json({ error: "Sign in first." }, { status: 401 });
+  if (user.test) return Response.json({ error: "The demo account is read-only. Make your own account to change this." }, { status: 403 });
 
   const { image } = (await req.json().catch(() => ({}))) as { image?: unknown };
   const match = typeof image === "string" ? /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(image) : null;
@@ -29,6 +30,7 @@ export async function POST(req: Request) {
 export async function DELETE() {
   const user = await getSessionUser();
   if (!user) return Response.json({ error: "Sign in first." }, { status: 401 });
+  if (user.test) return Response.json({ error: "The demo account is read-only. Make your own account to change this." }, { status: 403 });
   const file = path.join(dir, `${user.id}.jpg`);
   if (existsSync(file)) unlinkSync(file);
   return Response.json(publicProfile(updateUser(user.id, { avatar: undefined })!));
