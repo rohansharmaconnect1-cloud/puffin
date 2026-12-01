@@ -38,6 +38,7 @@ const DEMO_RESULT: Result = { id: "demo", status: "delivered", received: "27.98"
 
 export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
   const [cfg, setCfg] = useState<SiteConfig | null>(null);
+  const [cfgDown, setCfgDown] = useState(false);
   const [amount, setAmount] = useState(prefill.amount ?? "5");
   const [currency, setCurrency] = useState<LocalSymbol>(prefill.currency ?? "wBRL");
   const [recipient, setRecipient] = useState(prefill.to ?? (prefill.demo ? "0x7a2Fd1c4B9e3A6d8E0f2C5b7A9D1e3F5c7B9d4E2" : ""));
@@ -71,7 +72,15 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
   }, [prefill.requested, prefill.currency]);
 
   useEffect(() => {
-    fetch("/api/config").then((r) => r.json()).then(setCfg).catch(() => {});
+    // Only accept a real config. If the server isn't set up (or is down), keep the box usable and say so
+    // instead of crashing the page.
+    fetch("/api/config")
+      .then(async (r) => {
+        const data = await r.json().catch(() => null);
+        if (r.ok && data && Array.isArray(data.currencies)) setCfg(data);
+        else setCfgDown(true);
+      })
+      .catch(() => setCfgDown(true));
   }, []);
 
   // Live, debounced quote whenever the amount or currency changes.
@@ -107,7 +116,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
   const outOfRange = amount !== "" && !(usd >= min && usd <= max);
 
   const blocker = useMemo(() => {
-    if (!cfg) return "Loading…";
+    if (!cfg) return cfgDown ? "Sending is paused right now" : "Loading…";
     if (outOfRange) return `Enter $${min} to $${max}`;
     if (!getProvider()) return "no-wallet";
     if (!account) return null;
@@ -117,7 +126,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
     if (recipient.toLowerCase() === account.toLowerCase()) return "Use someone else's address";
     if (balance !== null && balance < usd) return "Not enough USD₮";
     return null;
-  }, [cfg, outOfRange, min, max, account, usd, quote, meta, recipient, balance]);
+  }, [cfg, cfgDown, outOfRange, min, max, account, usd, quote, meta, recipient, balance]);
 
   async function onPrimary() {
     if (!cfg) return;
@@ -337,7 +346,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
       ) : (
         <button
           className="btn btn-primary mt-3"
-          disabled={busy || outOfRange || (!!account && !!blocker)}
+          disabled={busy || outOfRange || !cfg || (!!account && !!blocker)}
           onClick={onPrimary}
         >
           {busy && <span className="spinner" />}
