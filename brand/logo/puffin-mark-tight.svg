@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="35 37 214 214">
+  <!-- Puffin mark: black head and back (rounded at the bottom), teardrop white face, eye,
+       and a striped beak in Puffin blues with the gape rosette. -->
+  <defs>
+    <clipPath id="frame"><circle cx="128" cy="128" r="118"/></clipPath>
+    <clipPath id="beak"><path d="M174 92C204 97 228 120 238 148C220 158 200 164 174 166Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="#0a0a0b" d="M54 256C40 180 48 112 76 76C102 44 156 42 178 86L178 170C198 192 208 224 210 256Z"/>
+    <path fill="#ffffff" d="M86 128C96 102 140 90 176 96L176 162C150 170 116 168 98 154C88 146 82 138 86 128Z"/>
+    <circle fill="#0a0a0b" cx="146.5" cy="120" r="7.5"/>
+  </g>
+  <g clip-path="url(#beak)">
+    <circle fill="#2853c9" cx="100" cy="128" r="160"/>
+    <circle fill="none" stroke="#6f8be0" stroke-width="4" cx="100" cy="128" r="122"/>
+    <circle fill="#6f8be0" cx="100" cy="128" r="104"/>
+    <circle fill="#b9c6ee" cx="100" cy="128" r="88"/>
+  </g>
+  <circle fill="#b9c6ee" cx="178" cy="162" r="6.5"/>
+</svg>
