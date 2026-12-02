@@ -5,6 +5,7 @@ import { decodeFunctionData, erc20Abi, formatUnits, getAddress, isHash, parseEve
 import { TOKENS } from "../../../../agent/constants";
 import { decodeMemo } from "../../../../agent/memo";
 import { getPayment, savePayment, type PaymentRecord } from "@/lib/store";
+import { getSessionUser } from "@/lib/auth";
 
 const inFlight = new Set<string>();
 
@@ -50,6 +51,8 @@ export async function POST(req: Request) {
     if (!memo) return Response.json({ error: "Payment memo missing" }, { status: 400 });
 
     const amountUsd = formatUnits(value, TOKENS.USDT.decimals);
+    // If the sender is signed in, the payment also shows up in their dashboard.
+    const account = await getSessionUser().catch(() => null);
     const rec: PaymentRecord = {
       id,
       status: "processing",
@@ -59,6 +62,7 @@ export async function POST(req: Request) {
       amountUsd,
       createdAt: Date.now(),
       updatedAt: Date.now(),
+      userId: account?.id,
     };
     await savePayment(rec);
 

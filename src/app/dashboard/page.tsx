@@ -8,7 +8,7 @@ import { paymentsForUser, type PaymentRecord } from "@/lib/store";
 import { Flag } from "@/components/Flag";
 import { SpendChart } from "@/components/dashboard/SpendChart";
 import { People } from "@/components/dashboard/People";
-import { TOKENS, type LocalSymbol } from "../../../agent/constants";
+import { EXPLORER, TOKENS, type LocalSymbol } from "../../../agent/constants";
 
 export const metadata: Metadata = { title: "Dashboard · Puffin" };
 
@@ -78,8 +78,8 @@ export default async function Dashboard() {
                     const t = TOKENS[p.currency as LocalSymbol];
                     const who = names.get(p.recipient.toLowerCase()) ?? short(p.recipient);
                     return (
-                      <li key={p.id}>
-                        <Link href={`/r/${p.id}`} className="flex items-center gap-3 rounded-[16px] px-2 py-3 hover:bg-soft transition-colors duration-200">
+                      <li key={p.id} className="flex items-center gap-1">
+                        <Link href={`/r/${p.id}`} className="flex-1 min-w-0 flex items-center gap-3 rounded-[16px] px-2 py-3 hover:bg-soft transition-colors duration-200">
                           <Flag iso={t?.iso} size={32} />
                           <div className="flex-1 min-w-0">
                             <div className="text-[15px] font-medium truncate">{who}</div>
@@ -97,6 +97,23 @@ export default async function Dashboard() {
                             </div>
                           </div>
                         </Link>
+                        {/* Real payments link straight to Celo's public record; samples have none. */}
+                        {!p.sample && (p.payoutHash ?? p.id).startsWith("0x") ? (
+                          <a
+                            href={`${EXPLORER}/tx/${p.payoutHash ?? p.refundHash ?? p.id}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label="View on Celoscan"
+                            title="View on Celoscan"
+                            className="size-9 shrink-0 rounded-full grid place-items-center text-faint hover:text-ink hover:bg-soft transition-colors duration-200"
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                              <path d="M7 17L17 7M9 7h8v8" />
+                            </svg>
+                          </a>
+                        ) : (
+                          <span className="size-9 shrink-0" />
+                        )}
                       </li>
                     );
                   })}

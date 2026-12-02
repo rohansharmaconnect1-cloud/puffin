@@ -8,6 +8,9 @@ import { Reveal } from "@/components/Reveal";
 import { Safety } from "@/components/Safety";
 import { AsciiRail } from "@/components/AsciiRail";
 import { Suspense } from "react";
+import Link from "next/link";
+import { connection } from "next/server";
+import { allPayouts } from "@/lib/proof";
 
 const AGENT_ID = 10183;
 const COUNTRIES = ["br", "mx", "ar", "co", "ng", "id"];
@@ -48,6 +51,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
             </div>
             <span className="text-[14px] text-muted">Brazil, Mexico, Argentina, Colombia, Nigeria, Indonesia</span>
           </div>
+          <Suspense fallback={null}>
+            <LiveCount />
+          </Suspense>
         </div>
 
         <div className="rise flex flex-col items-center lg:items-end" style={{ animationDelay: "200ms" }}>
@@ -185,3 +191,18 @@ async function LinkedPayCard({ searchParams }: { searchParams: PageProps<"/">["s
   return <PayCard key={JSON.stringify(prefill)} prefill={prefill} />;
 }
 
+
+// Live count of real payouts, streamed in so the rest of the page stays static.
+async function LiveCount() {
+  await connection();
+  const n = (await allPayouts().catch(() => [])).length;
+  if (!n) return null;
+  return (
+    <Link href="/proof" className="rise mt-5 inline-flex items-center gap-2 text-[14px] text-muted hover:text-ink transition-colors duration-200">
+      <span className="live-dot" />
+      <span>
+        <span className="text-ink font-medium tabular-nums">{n}</span> real payment{n === 1 ? "" : "s"} delivered on Celo · See the proof →
+      </span>
+    </Link>
+  );
+}

@@ -8,6 +8,7 @@ import {
 import { getPayment, type PaymentRecord } from "@/lib/store";
 import { Flag } from "@/components/Flag";
 import { Wordmark } from "@/components/Header";
+import { ReceiverHelp } from "@/components/ReceiverHelp";
 
 // Every receipt is looked up per request, so there is nothing to prerender.
 export const instant = false;
@@ -95,6 +96,9 @@ export default async function Receipt({ params }: PageProps<"/r/[id]">) {
               </a>
             )}
           </div>
+        )}
+        {!sample && p.status === "delivered" && (
+          <ReceiverHelp token={t.address} symbol={p.currency} decimals={t.decimals} currency={t.currency} />
         )}
       </div>
     </main>

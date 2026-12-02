@@ -52,6 +52,21 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
   const [focused, setFocused] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Which address we checked, and whether it turned out to be a contract (not a personal wallet).
+  const [checked, setChecked] = useState<{ address: string; contract: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!isAddress(recipient)) return;
+    let live = true;
+    publicClient
+      .getCode({ address: recipient as Address })
+      .then((code) => live && setChecked({ address: recipient, contract: !!code && code !== "0x" }))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [recipient]);
+  const isContract = checked?.address === recipient && checked.contract;
   // A Get paid link can ask for an amount in the recipient's currency. We turn it into dollars
   // at today's rate, and keep saying what they asked for until the sender changes something.
   const [asked, setAsked] = useState(prefill.requested ?? null);
@@ -205,10 +220,33 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
           </p>
           <div className="success-line flex gap-2 mt-6" style={{ animationDelay: "500ms" }}>
             <a className="link-chip" href={`/r/${result.id}`}>Receipt</a>
-            {result.payoutHash && (
-              <a className="link-chip" target="_blank" href={`${cfg.explorer}/tx/${result.payoutHash}`}>View on Celo ↗</a>
-            )}
+            <ShareReceipt id={result.id} />
           </div>
+          {/* Every step is public: the sender's payment, the conversion and the payout. */}
+          {result.id.startsWith("0x") && (
+            <div className="success-line mt-5 w-full max-w-[300px] text-left text-[13px] border-t border-line" style={{ animationDelay: "580ms" }}>
+              {[
+                ["Your payment", result.id],
+                ["Conversion", result.swapHash],
+                ["Payout", result.payoutHash],
+              ].map(([label, hash]) =>
+                hash ? (
+                  <a
+                    key={label}
+                    href={`${cfg.explorer}/tx/${hash}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-between py-2 border-b border-line text-muted hover:text-ink transition-colors duration-200"
+                  >
+                    <span>{label}</span>
+                    <span className="font-mono text-[12px]">
+                      {hash.slice(0, 6)}…{hash.slice(-4)} ↗
+                    </span>
+                  </a>
+                ) : null,
+              )}
+            </div>
+          )}
         </div>
         <button className="btn-secondary" onClick={() => { setPhase("idle"); setResult(null); }}>
           Send another
@@ -337,6 +375,13 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
           spellCheck={false}
           className="w-full bg-transparent outline-none text-[16px] font-mono placeholder:text-faint"
         />
+        {isAddress(recipient) && (
+          <div key={String(isContract)} className={`field-foot fade-in ${isContract ? "text-[#c08a2b]" : ""}`}>
+            {isContract
+              ? "This looks like a contract, not a personal wallet. Double-check it's theirs."
+              : "Use their own Celo wallet (MetaMask, Rabby, Valora), not an exchange address."}
+          </div>
+        )}
       </label>
 
       {blocker === "no-wallet" ? (
@@ -377,3 +422,24 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+
+// Share the public receipt: the phone's share sheet where available, otherwise copy the link.
+function ShareReceipt({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false);
+  async function share() {
+    const url = `${window.location.origin}/r/${id}`;
+    const text = "I just sent money abroad with Puffin. Here's the receipt:";
+    if (navigator.share) {
+      await navigator.share({ title: "Puffin receipt", text, url }).catch(() => {});
+      return;
+    }
+    await navigator.clipboard.writeText(url).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1600);
+  }
+  return (
+    <button type="button" className="link-chip" onClick={share}>
+      <span key={String(copied)} className="fade-in">{copied ? "Link copied" : "Share receipt"}</span>
+    </button>
+  );
+}

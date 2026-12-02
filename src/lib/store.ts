@@ -118,7 +118,23 @@ export async function paymentsForUser(user: { id: string; wallet?: string }): Pr
     const byId = new Map([...real, ...samples].map((r) => [r.id, fromRow(r)]));
     return [...byId.values()].sort((a, b) => b.createdAt - a.createdAt);
   }
-  const real = wallet ? Object.values(readJson(FILE)).filter((p) => p.payer.toLowerCase() === wallet) : [];
+  const real = Object.values(readJson(FILE)).filter((p) => p.userId === user.id || (!!wallet && p.payer.toLowerCase() === wallet));
   const samples = Object.values(readJson(SAMPLES)).filter((p) => p.userId === user.id);
   return [...real, ...samples].sort((a, b) => b.createdAt - a.createdAt);
+}
+
+// Real payments that reached the recipient (no samples), newest first. Used by the public proof page.
+export async function listDelivered(limit = 100): Promise<PaymentRecord[]> {
+  const sb = db();
+  if (sb) {
+    const rows = must(
+      await sb.from("payments").select("*").eq("sample", false).eq("status", "delivered").order("created_at", { ascending: false }).limit(limit),
+      "listDelivered",
+    ) as Row[];
+    return rows.map(fromRow);
+  }
+  return Object.values(readJson(FILE))
+    .filter((p) => p.status === "delivered" && !p.sample)
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, limit);
 }
