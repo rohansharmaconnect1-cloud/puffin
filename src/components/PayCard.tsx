@@ -4,7 +4,7 @@ import { formatUnits, isAddress, type Address } from "viem";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { Flag } from "./Flag";
 import { local } from "@/lib/format";
-import { connect, ensureCelo, getProvider, publicClient, sendPayment, usdtBalance, type SiteConfig } from "@/lib/wallet";
+import { canConnect, connect, ensureCelo, publicClient, sendPayment, signingUnsupported, signPermit, usdtBalance, type SiteConfig } from "@/lib/wallet";
 import type { LocalSymbol } from "../../agent/constants";
 
 type Quote = { status: "ok"; receive: number; rate: number; fee: number } | { status: string; reason?: string };
@@ -133,7 +133,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
   const blocker = useMemo(() => {
     if (!cfg) return cfgDown ? "Sending is paused right now" : "Loading…";
     if (outOfRange) return `Enter $${min} to $${max}`;
-    if (!getProvider()) return "no-wallet";
+    if (!canConnect()) return "no-wallet";
     if (!account) return null;
     if (!(usd >= cfg.min && usd <= cfg.max)) return `Send $${cfg.min}–$${cfg.max}`;
     if (quote && quote.status !== "ok") return `${meta?.currency} is unavailable right now`;
@@ -155,21 +155,35 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
       }
       setPhase("wallet");
       await ensureCelo();
-      const hash = await sendPayment({
-        cfg,
-        account,
-        amountUsd: usd.toFixed(2),
-        recipient: recipient as Address,
-        currency,
-      });
-      setPhase("confirming");
-      await publicClient.waitForTransactionReceipt({ hash });
-      setPhase("converting");
-      const res: Result = await fetch("/api/pay", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ txHash: hash }),
-      }).then((r) => r.json());
+      let res: Result;
+      try {
+        // Gasless by default: sign a permit (free, no CELO), the agent pays the network fee.
+        const permit = await signPermit({ cfg, account, amountUsd: usd.toFixed(2) });
+        setPhase("converting");
+        res = await fetch("/api/pay-signed", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ owner: account, recipient, currency, ...permit }),
+        }).then((r) => r.json());
+      } catch (e) {
+        // Wallets that can't sign permits fall back to sending the USD₮ transfer themselves.
+        if (!signingUnsupported(e)) throw e;
+        const hash = await sendPayment({
+          cfg,
+          account,
+          amountUsd: usd.toFixed(2),
+          recipient: recipient as Address,
+          currency,
+        });
+        setPhase("confirming");
+        await publicClient.waitForTransactionReceipt({ hash });
+        setPhase("converting");
+        res = await fetch("/api/pay", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ txHash: hash }),
+        }).then((r) => r.json());
+      }
       setResult(res);
       if (res.status === "delivered") setPhase("done");
       else if (res.status === "refunded") setPhase("refunded");
@@ -399,6 +413,9 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
         </button>
       )}
 
+      {phase === "idle" && cfg && (
+        <p className="mt-2.5 text-center text-[12px] text-muted">No CELO needed. Puffin covers the network fee.</p>
+      )}
       {(phase === "error" || phase === "refunded") && (
         <p className="mt-3 text-center text-[14px] text-muted fade-in">
           {phase === "refunded" ? "We couldn't complete this one, so your dollars were sent back." : message}
