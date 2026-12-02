@@ -22,7 +22,6 @@ export default async function Image() {
       >
         <div style={{ display: "flex", alignItems: "flex-end", gap: 6, fontSize: 44, letterSpacing: -2, color: "#0a0a0b" }}>
           puffin
-          <div style={{ width: 12, height: 12, borderRadius: 12, background: "#2853c9", marginBottom: 10 }} />
         </div>
         <div style={{ display: "flex", flexDirection: "column", fontSize: 84, letterSpacing: -4, lineHeight: 1.02 }}>
           <span style={{ color: "#0a0a0b" }}>Pay anyone abroad</span>

@@ -2,16 +2,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-// Puffin mark + "puffin." wordmark. The mark sits on the text's centre line.
+// Puffin mark + "puffin" wordmark. The mark sits on the text's centre line.
 export function Wordmark({ size = 21 }: { size?: number }) {
   return (
     <span className="inline-flex items-center gap-[0.32em] font-medium tracking-[-0.04em]" style={{ fontSize: size }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/puffin-mark.svg" alt="" width={size * 1.35} height={size * 1.35} className="shrink-0" style={{ width: size * 1.35, height: size * 1.35 }} />
-      <span className="inline-flex items-baseline gap-[3px]">
-        puffin
-        <span className="rounded-full bg-puffin" style={{ width: size * 0.26, height: size * 0.26 }} />
-      </span>
+      <span>puffin</span>
     </span>
   );
 }
