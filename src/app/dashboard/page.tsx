@@ -100,7 +100,7 @@ export default async function Dashboard() {
                         {/* Real payments link straight to Celo's public record; samples have none. */}
                         {!p.sample && (p.payoutHash ?? p.id).startsWith("0x") ? (
                           <a
-                            href={`${EXPLORER}/tx/${p.payoutHash ?? p.refundHash ?? p.id}`}
+                            href={`${EXPLORER}/tx/${p.payoutHash ?? p.refundHash ?? p.id.slice(0, 66)}`}
                             target="_blank"
                             rel="noreferrer"
                             aria-label="View on Celoscan"

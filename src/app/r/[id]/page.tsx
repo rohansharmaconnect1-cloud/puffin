@@ -64,7 +64,7 @@ export default async function Receipt({ params }: PageProps<"/r/[id]">) {
             <a
               className="link-chip"
               target="_blank"
-              href={`${EXPLORER}/tx/${p.id}`}
+              href={/* batch rows add "-1", "-2" after the hash */ `${EXPLORER}/tx/${p.id.slice(0, 66)}`}
             >
               Payment ↗
             </a>

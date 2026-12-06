@@ -39,6 +39,18 @@ function ArrowIcon({ kind }: { kind: "send" | "receive" }) {
   );
 }
 
+// Three people in a list: one dot and line per row.
+function BatchIcon() {
+  return (
+    <svg className="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+      <path d="M9 6h11M9 12h11M9 18h11" />
+      <circle cx="4.5" cy="6" r="1" fill="currentColor" />
+      <circle cx="4.5" cy="12" r="1" fill="currentColor" />
+      <circle cx="4.5" cy="18" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
 function SignOutIcon() {
   return (
     <svg className="ico ico-out" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -53,6 +65,7 @@ function SignOutIcon() {
 const NAV = [
   { href: "/dashboard", label: "Overview", icon: <OverviewIcon /> },
   { href: "/dashboard/send", label: "Send", icon: <ArrowIcon kind="send" /> },
+  { href: "/dashboard/batch", label: "Batch", icon: <BatchIcon /> },
   { href: "/dashboard/get-paid", label: "Get paid", icon: <ArrowIcon kind="receive" /> },
 ];
 
