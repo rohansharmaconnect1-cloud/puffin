@@ -1,41 +1,26 @@
-import { AsciiField } from "./AsciiField";
+import { Flag } from "./Flag";
 import { Reveal } from "./Reveal";
 
-// Payflow-style grid: hairline cells, a visual on top (ASCII art behind a small UI chip),
-// then a title cell and a description cell.
+// Three cells, each a small piece of Puffin's own UI floating on a soft blue sky.
+// The values shown are one sample $5 payment, not live data.
 const CELLS = [
   {
     tag: "01 · Verify",
     title: "We check before we pay",
     body: "Puffin confirms your dollars arrived, the amount is right and the recipient is the one you chose, before anything is sent.",
-    shape: "shield" as const,
-    chip: (
-      <Chip>
-        <Dot ok /> Transfer verified · $5.00
-      </Chip>
-    ),
+    visual: <Verify />,
   },
   {
     tag: "02 · Refund",
     title: "Refunds are automatic",
     body: "If a payment can't go through, for example when no one is trading that currency, your dollars come straight back.",
-    shape: "loop" as const,
-    chip: (
-      <Chip>
-        <span className="text-puffin">↺</span> Refund sent · $5.00
-      </Chip>
-    ),
+    visual: <Refund />,
   },
   {
     tag: "03 · Public",
     title: "Everything is public",
     body: "Every payment is recorded on Celo, so anyone can look it up. Our agent is registered on-chain as #10183.",
-    shape: "globe" as const,
-    chip: (
-      <Chip>
-        <Dot /> On Celo · Agent #10183
-      </Chip>
-    ),
+    visual: <Public />,
   },
 ];
 
@@ -54,18 +39,15 @@ export function Safety() {
         </Reveal>
 
         <Reveal delay={120} className="mt-16">
-          <div className="grid md:grid-cols-3 border-l border-t border-line">
+          <div className="grid md:grid-cols-3 gap-5">
             {CELLS.map((c) => (
-              <div key={c.tag} className="border-r border-b border-line flex flex-col">
-                <div className="relative h-[240px] overflow-hidden bg-soft/70 grid place-items-center border-b border-line">
-                  <AsciiField shape={c.shape} className="absolute inset-0 grid place-items-center m-0 overflow-hidden flex items-center justify-center" />
-                  <div className="relative">{c.chip}</div>
+              <div key={c.tag} className="flex flex-col">
+                <div className="sf-sky" aria-hidden>
+                  {c.visual}
                 </div>
-                <div className="px-6 pt-5">
-                  <span className="font-mono text-[11px] tracking-[0.08em] uppercase text-muted">{c.tag}</span>
-                </div>
-                <h3 className="px-6 pt-2 text-[20px] title">{c.title}</h3>
-                <p className="px-6 pt-2 pb-7 text-[15px] leading-relaxed text-muted">{c.body}</p>
+                <span className="mt-6 font-mono text-[11px] tracking-[0.08em] uppercase text-muted">{c.tag}</span>
+                <h3 className="pt-2 text-[20px] title">{c.title}</h3>
+                <p className="pt-2 text-[15px] leading-relaxed text-muted">{c.body}</p>
               </div>
             ))}
           </div>
@@ -75,18 +57,80 @@ export function Safety() {
   );
 }
 
-function Chip({ children }: { children: React.ReactNode }) {
+// Puffin's own pay box, shrunk down, with the three checks the agent runs before paying.
+function Verify() {
   return (
-    <div className="sq flex items-center gap-2 bg-white px-4 h-11 text-[14px] font-medium shadow-[0_0_0_1px_var(--line),0_12px_30px_-14px_rgba(10,20,60,0.3)]" style={{ ["--r" as string]: "14px" }}>
-      {children}
+    <div className="sf-card w-[82%]">
+      <div className="sf-field">
+        <span className="sf-label">You send</span>
+        <span className="sf-amt">5.00 <em>USD₮</em></span>
+      </div>
+      <div className="sf-field mt-1.5">
+        <span className="sf-label">They receive</span>
+        <span className="sf-amt">26.56 <em className="inline-flex items-center gap-1"><Flag iso="br" size={14} /> BRL</em></span>
+      </div>
+      <ul className="mt-3 space-y-1.5 px-1">
+        {["Dollars arrived", "Amount matches", "Right recipient"].map((t) => (
+          <li key={t} className="flex items-center gap-2 text-[13px]">
+            <span className="sf-tick">✓</span>
+            {t}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-function Dot({ ok }: { ok?: boolean }) {
-  return ok ? (
-    <span className="size-4 rounded-full bg-puffin text-white grid place-items-center text-[10px]">✓</span>
-  ) : (
-    <span className="live-dot" />
+// What happens when a payment can't finish: a short timeline that ends with your money back.
+function Refund() {
+  const steps: [string, string, string][] = [
+    ["You sent $5.00", "To Argentina, in ARS", "done"],
+    ["Paused", "No one is trading ARS right now", "warn"],
+    ["Refunded", "$5.00 USD₮ back in your wallet", "back"],
+  ];
+  return (
+    <div className="sf-card w-[82%]">
+      <span className="sf-label px-1">Payment status</span>
+      <ol className="sf-line mt-3">
+        {steps.map(([t, s, k]) => (
+          <li key={t} className={`sf-step sf-${k}`}>
+            <span className="sf-node">{k === "back" ? "↺" : k === "warn" ? "!" : "✓"}</span>
+            <div>
+              <div className="text-[14px] font-medium">{t}</div>
+              <div className="text-[12px] text-muted">{s}</div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+// A Puffin receipt: the same facts anyone can confirm on Celo.
+function Public() {
+  const rows: [string, React.ReactNode][] = [
+    ["Status", <span key="s" className="inline-flex items-center gap-1.5"><span className="live-dot" /> Delivered</span>],
+    ["Paid by", "Agent #10183"],
+    ["Network", "Celo"],
+  ];
+  return (
+    <div className="sf-card w-[82%]">
+      <div className="flex items-center gap-2.5 px-1">
+        <Flag iso="co" size={28} />
+        <div>
+          <div className="text-[15px] font-medium tracking-[-0.02em]">$5.00 to Colombia</div>
+          <div className="sf-label !normal-case !tracking-normal">Paid in wCOP · sample receipt</div>
+        </div>
+      </div>
+      <dl className="mt-3 border-t border-line">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex justify-between py-2 px-1 border-b border-line text-[13px]">
+            <dt className="text-muted">{k}</dt>
+            <dd className="font-medium">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="sf-btn mt-3">View on Celo ↗</div>
+    </div>
   );
 }

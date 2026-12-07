@@ -6,11 +6,9 @@ import { parsePrefill } from "@/lib/prefill";
 import { Rates } from "@/components/Rates";
 import { Reveal } from "@/components/Reveal";
 import { Safety } from "@/components/Safety";
-import { AsciiRail } from "@/components/AsciiRail";
+import { MoneyFlow } from "@/components/MoneyFlow";
 import { Suspense } from "react";
 import Link from "next/link";
-import { connection } from "next/server";
-import { allPayouts } from "@/lib/proof";
 
 const AGENT_ID = 10183;
 const COUNTRIES = ["br", "mx", "ar", "co", "ng", "id"];
@@ -51,9 +49,6 @@ export default function Home({ searchParams }: PageProps<"/">) {
             </div>
             <span className="text-[14px] text-muted">Brazil, Mexico, Argentina, Colombia, Nigeria, Indonesia</span>
           </div>
-          <Suspense fallback={null}>
-            <LiveCount />
-          </Suspense>
         </div>
 
         <div className="rise flex flex-col items-center lg:items-end" style={{ animationDelay: "200ms" }}>
@@ -80,20 +75,11 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <section id="how" className="border-t border-line">
         <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32">
           <Reveal>
-            <SectionTitle eyebrow="How it works" title="Three steps, about ten seconds." />
+            <SectionTitle eyebrow="How it works" title="One signature, about ten seconds." />
           </Reveal>
-          <Reveal delay={100} className="mt-16">
-            <AsciiRail />
+          <Reveal delay={100} className="mt-14">
+            <MoneyFlow />
           </Reveal>
-          <div className="mt-10 grid md:grid-cols-3 gap-12 md:gap-10">
-            {STEPS.map((s, i) => (
-              <Reveal key={s.n} delay={150 + i * 90}>
-                <div className="text-[56px] font-light tracking-[-0.05em] text-faint leading-none">{s.n}</div>
-                <h3 className="mt-6 text-[21px] title">{s.title}</h3>
-                <p className="mt-3 text-[16px] leading-relaxed text-muted max-w-[320px]">{s.body}</p>
-              </Reveal>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -130,11 +116,11 @@ export default function Home({ searchParams }: PageProps<"/">) {
       {/* Closing */}
       <section className="border-t border-line">
         <Reveal className="mx-auto max-w-[1200px] px-6 py-20 md:py-24 flex flex-col items-center text-center">
-          <h2 className="title text-[32px] md:text-[40px]">Try it with one dollar.</h2>
-          <p className="mt-2 text-[16px] text-muted">It takes about ten seconds.</p>
-          <a href="#send" className="btn mt-6 h-11 px-6 rounded-full text-[15px] grid place-items-center">
-            Send money
-          </a>
+          <h2 className="title text-[32px] md:text-[40px]">Every payment is public.</h2>
+          <p className="mt-2 text-[16px] text-muted">See each real payout and check it on Celo.</p>
+          <Link href="/proof" className="btn mt-6 h-11 px-6 rounded-full text-[15px] grid place-items-center">
+            View transactions
+          </Link>
         </Reveal>
       </section>
 
@@ -147,12 +133,6 @@ export default function Home({ searchParams }: PageProps<"/">) {
     </main>
   );
 }
-
-const STEPS = [
-  { n: "01", title: "You pay in dollars", body: "Choose their country, paste their wallet address, and confirm one payment in your wallet." },
-  { n: "02", title: "We convert it", body: "Puffin's agent swaps your dollars into their local currency at the current market rate." },
-  { n: "03", title: "They get paid", body: "The money lands in their wallet, and you both get a receipt." },
-];
 
 const FAQ: [string, string][] = [
   ["What does the person I'm paying need?", "A crypto wallet that works on Celo, like MiniPay, MetaMask or Rabby. It's free and takes a minute to set up."],
@@ -192,17 +172,3 @@ async function LinkedPayCard({ searchParams }: { searchParams: PageProps<"/">["s
 }
 
 
-// Live count of real payouts, streamed in so the rest of the page stays static.
-async function LiveCount() {
-  await connection();
-  const n = (await allPayouts().catch(() => [])).length;
-  if (!n) return null;
-  return (
-    <Link href="/proof" className="rise mt-5 inline-flex items-center gap-2 text-[14px] text-muted hover:text-ink transition-colors duration-200">
-      <span className="live-dot" />
-      <span>
-        <span className="text-ink font-medium tabular-nums">{n}</span> real payment{n === 1 ? "" : "s"} delivered on Celo · See the proof →
-      </span>
-    </Link>
-  );
-}

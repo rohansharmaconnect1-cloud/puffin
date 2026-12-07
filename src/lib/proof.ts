@@ -56,7 +56,7 @@ const EARLIER: Payout[] = [
 export const receiptNumber = (hash: string) => `PF-${hash.slice(2, 6)}-${hash.slice(6, 10)}`.toUpperCase();
 
 export async function allPayouts(): Promise<Payout[]> {
-  const fromSite: Payout[] = (await listDelivered()).map((p) => ({
+  const fromSite: Payout[] = (await listDelivered()).filter((p) => p.payoutHash).map((p) => ({
     number: "",
     date: p.createdAt,
     amountUsd: Number(p.amountUsd),
