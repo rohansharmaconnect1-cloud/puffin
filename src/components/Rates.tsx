@@ -5,6 +5,7 @@ import { Flag } from "./Flag";
 
 type Rate = { symbol: string; country: string; flag: string; iso: string; currency: string; rate: number | null };
 
+// One tile per country, in a ruled row: flag and currency code on top, what $1 buys below.
 export function Rates() {
   const [rates, setRates] = useState<Rate[] | null>(null);
   useEffect(() => {
@@ -15,38 +16,28 @@ export function Rates() {
   }, []);
 
   return (
-    <div className="sq bg-white card-shadow p-2" style={{ ["--r" as string]: "26px" }}>
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 border-t border-l border-line">
       {(rates ?? Array.from({ length: 6 }, () => null)).map((r, i) => (
-        <div
-          key={r?.symbol ?? i}
-          className="flex items-center gap-4 px-4 py-4 rounded-2xl transition-colors duration-200 hover:bg-soft"
-        >
-          <Flag iso={r?.iso} size={30} />
-          <div className="flex-1 min-w-0">
-            {r ? (
-              <>
-                <div className="text-[16px] font-medium tracking-[-0.02em]">{r.country}</div>
-                <div className="text-[13px] text-muted">{r.currency}</div>
-              </>
+        <div key={r?.symbol ?? i} className="border-r border-b border-line p-5 transition-colors duration-200 hover:bg-soft">
+          <div className="flex items-center justify-between">
+            <Flag iso={r?.iso} size={28} />
+            <span className="font-mono text-[11px] tracking-[0.08em] text-muted">{r?.currency}</span>
+          </div>
+          <div className="mt-10 h-[28px] text-[26px] leading-[28px] font-medium tracking-[-0.03em] tabular-nums">
+            {r?.rate ? (
+              <AnimatedNumber value={r.rate.toLocaleString("en-US", { maximumFractionDigits: r.rate > 100 ? 0 : 2 })} />
+            ) : r ? (
+              <span className="text-faint">—</span>
             ) : (
-              <>
-                <div className="skeleton h-[14px] w-24 my-[4px]" />
-                <div className="skeleton h-[11px] w-10 mt-[7px]" />
-              </>
+              <div className="skeleton h-[20px] w-16 mt-[4px]" />
             )}
           </div>
-          <div className="text-right">
-            <div className="text-[18px] font-medium tracking-[-0.03em] tabular-nums">
-              {r?.rate ? (
-                <AnimatedNumber value={r.rate.toLocaleString("en-US", { maximumFractionDigits: r.rate > 100 ? 0 : 2 })} />
-              ) : (
-                <span className="text-faint">—</span>
-              )}
-            </div>
-            <div className="text-[12px] text-muted flex items-center justify-end gap-1.5">
-              <span className={`size-1.5 rounded-full ${r?.rate ? "bg-puffin" : "bg-faint"}`} />
-              {r ? (r.rate ? "Live" : "No traders yet") : "Loading"}
-            </div>
+          <div className="mt-3 text-[14px] font-medium tracking-[-0.01em]">
+            {r ? r.country : <div className="skeleton h-[12px] w-20 my-[4px]" />}
+          </div>
+          <div className="mt-0.5 text-[12px] text-muted flex items-center gap-1.5">
+            <span className={`size-1.5 ${r?.rate ? "bg-puffin" : "bg-faint"}`} />
+            {r ? (r.rate ? "Live" : "No traders yet") : "Loading"}
           </div>
         </div>
       ))}

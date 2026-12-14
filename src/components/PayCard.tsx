@@ -5,7 +5,7 @@ import { AnimatedNumber } from "./AnimatedNumber";
 import { Flag } from "./Flag";
 import { local } from "@/lib/format";
 import { canConnect, connect, ensureCelo, publicClient, sendPayment, signingUnsupported, signPermit, usdtBalance, type SiteConfig } from "@/lib/wallet";
-import type { LocalSymbol } from "../../agent/constants";
+import { TOKENS, type LocalSymbol } from "../../agent/constants";
 
 type Quote = { status: "ok"; receive: number; rate: number; fee: number } | { status: string; reason?: string };
 type Phase = "idle" | "wallet" | "confirming" | "converting" | "done" | "refunded" | "error";
@@ -120,7 +120,8 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
     usdtBalance(cfg, account).then((b) => setBalance(Number(formatUnits(b, 6)))).catch(() => {});
   }, [cfg, account, phase]);
 
-  const meta = cfg?.currencies.find((c) => c.symbol === currency);
+  // Read straight from the token list, so labels never depend on /api/config having loaded.
+  const meta = TOKENS[currency];
   const decimals = meta?.currency === "IDR" ? 0 : 2;
   const usd = Number(amount);
   const ok = usd >= 1 && quote?.status === "ok" ? (quote as Extract<Quote, { status: "ok" }>) : null;
@@ -432,7 +433,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="sq card-shadow bg-white p-2.5 w-full max-w-[440px] text-left" style={{ ["--r" as string]: "32px" }}>
+    <div className="sq card-shadow bg-white text-ink p-2.5 w-full max-w-[440px] text-left" style={{ ["--r" as string]: "32px" }}>
       {children}
     </div>
   );

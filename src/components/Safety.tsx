@@ -1,7 +1,7 @@
 import { Flag } from "./Flag";
 import { Reveal } from "./Reveal";
 
-// Three cells, each a small piece of Puffin's own UI floating on a soft blue sky.
+// A dark section: three ruled cells, each a small piece of Puffin's own UI on a dotted surface.
 // The values shown are one sample $5 payment, not live data.
 const CELLS = [
   {
@@ -26,28 +26,28 @@ const CELLS = [
 
 export function Safety() {
   return (
-    <section id="proof" className="border-t border-line">
-      <div className="mx-auto max-w-[1200px] px-6 py-24 md:py-32">
-        <Reveal className="flex flex-col items-center text-center">
-          <span className="badge">
-            <span className="live-dot" /> Safety
-          </span>
-          <h2 className="title mt-5 text-[38px] md:text-[52px] max-w-[640px]">You can check every payment.</h2>
-          <p className="mt-5 max-w-[520px] text-[17px] leading-relaxed text-muted">
+    <section id="proof" className="bg-ink text-white">
+      <div className="mx-auto max-w-[1200px] border-x border-white/10 px-6 py-20 md:py-28">
+        <Reveal className="text-center">
+          <div className="chip chip-dark">Safety</div>
+          <h2 className="title mt-5 text-[36px] md:text-[48px]">
+            You can check <span className="text-white/40">every payment.</span>
+          </h2>
+          <p className="mx-auto mt-4 max-w-[480px] text-[17px] leading-relaxed text-white/60">
             Your money only moves when everything checks out, and every step leaves a public record.
           </p>
         </Reveal>
 
-        <Reveal delay={120} className="mt-16">
-          <div className="grid md:grid-cols-3 gap-5">
+        <Reveal delay={120} className="mt-14">
+          <div className="grid md:grid-cols-3 border-t border-l border-white/10">
             {CELLS.map((c) => (
-              <div key={c.tag} className="flex flex-col">
+              <div key={c.tag} className="flex flex-col p-5 border-r border-b border-white/10">
                 <div className="sf-sky" aria-hidden>
                   {c.visual}
                 </div>
-                <span className="mt-6 font-mono text-[11px] tracking-[0.08em] uppercase text-muted">{c.tag}</span>
+                <span className="mono-label mt-6 text-white/40">{c.tag}</span>
                 <h3 className="pt-2 text-[20px] title">{c.title}</h3>
-                <p className="pt-2 text-[15px] leading-relaxed text-muted">{c.body}</p>
+                <p className="pt-2 text-[15px] leading-relaxed text-white/60">{c.body}</p>
               </div>
             ))}
           </div>
