@@ -1,58 +1,50 @@
 import { Flag } from "./Flag";
 import { Reveal } from "./Reveal";
 
-// A dark section: three ruled cells, each a small piece of Puffin's own UI on a dotted surface.
+// Three soft cards: a sentence on top, a small piece of Puffin's own UI below.
 // The values shown are one sample $5 payment, not live data.
 const CELLS = [
   {
-    tag: "01 · Verify",
     title: "We check before we pay",
     body: "Puffin confirms your dollars arrived, the amount is right and the recipient is the one you chose, before anything is sent.",
+    bg: "bg-sky",
     visual: <Verify />,
   },
   {
-    tag: "02 · Refund",
     title: "Refunds are automatic",
     body: "If a payment can't go through, for example when no one is trading that currency, your dollars come straight back.",
+    bg: "bg-mint",
     visual: <Refund />,
   },
   {
-    tag: "03 · Public",
     title: "Everything is public",
     body: "Every payment is recorded on Celo, so anyone can look it up. Our agent is registered on-chain as #10183.",
+    bg: "bg-lilac",
     visual: <Public />,
   },
 ];
 
 export function Safety() {
   return (
-    <section id="proof" className="bg-ink text-white">
-      <div className="mx-auto max-w-[1200px] border-x border-white/10 px-6 py-20 md:py-28">
-        <Reveal className="text-center">
-          <div className="chip chip-dark">Safety</div>
-          <h2 className="title mt-5 text-[36px] md:text-[48px]">
-            You can check <span className="text-white/40">every payment.</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-[480px] text-[17px] leading-relaxed text-white/60">
-            Your money only moves when everything checks out, and every step leaves a public record.
-          </p>
-        </Reveal>
+    <section id="proof" className="mx-auto max-w-[1200px] px-5 md:px-6 py-16 md:py-24">
+      <Reveal className="text-center">
+        <h2 className="title mx-auto max-w-[760px] text-[40px] md:text-[60px]">You can check every payment</h2>
+        <p className="mx-auto mt-5 max-w-[480px] text-[17px] leading-relaxed text-muted">
+          Your money only moves when everything checks out, and every step leaves a public record.
+        </p>
+      </Reveal>
 
-        <Reveal delay={120} className="mt-14">
-          <div className="grid md:grid-cols-3 border-t border-l border-white/10">
-            {CELLS.map((c) => (
-              <div key={c.tag} className="flex flex-col p-5 border-r border-b border-white/10">
-                <div className="sf-sky" aria-hidden>
-                  {c.visual}
-                </div>
-                <span className="mono-label mt-6 text-white/40">{c.tag}</span>
-                <h3 className="pt-2 text-[20px] title">{c.title}</h3>
-                <p className="pt-2 text-[15px] leading-relaxed text-white/60">{c.body}</p>
-              </div>
-            ))}
+      <Reveal delay={120} className="mt-12 grid md:grid-cols-3 gap-3">
+        {CELLS.map((c) => (
+          <div key={c.title} className={`flex flex-col rounded-[32px] p-7 ${c.bg}`}>
+            <h3 className="text-[22px] title">{c.title}</h3>
+            <p className="pt-2 text-[16px] leading-relaxed text-ink/65">{c.body}</p>
+            <div className="mt-8 flex-1 grid place-items-center min-h-[280px]" aria-hidden>
+              {c.visual}
+            </div>
           </div>
-        </Reveal>
-      </div>
+        ))}
+      </Reveal>
     </section>
   );
 }
@@ -60,7 +52,7 @@ export function Safety() {
 // Puffin's own pay box, shrunk down, with the three checks the agent runs before paying.
 function Verify() {
   return (
-    <div className="sf-card w-[82%]">
+    <div className="sf-card w-full max-w-[300px]">
       <div className="sf-field">
         <span className="sf-label">You send</span>
         <span className="sf-amt">5.00 <em>USD₮</em></span>
@@ -89,7 +81,7 @@ function Refund() {
     ["Refunded", "$5.00 USD₮ back in your wallet", "back"],
   ];
   return (
-    <div className="sf-card w-[82%]">
+    <div className="sf-card w-full max-w-[300px]">
       <span className="sf-label px-1">Payment status</span>
       <ol className="sf-line mt-3">
         {steps.map(([t, s, k]) => (
@@ -114,7 +106,7 @@ function Public() {
     ["Network", "Celo"],
   ];
   return (
-    <div className="sf-card w-[82%]">
+    <div className="sf-card w-full max-w-[300px]">
       <div className="flex items-center gap-2.5 px-1">
         <Flag iso="co" size={28} />
         <div>

@@ -7,9 +7,14 @@
   --faint: #b9b9be;
   --line: rgba(10, 10, 11, 0.08);
   --soft: #f5f5f6;
-  --page: #e5e7ec;
   --puffin: #2853c9;
   --puffin-soft: #e7eefc;
+  /* Public pages: a cool off-white page and soft pastel panels */
+  --page: #f5f6fa;
+  --sky: #dde7fd;
+  --mint: #d9f2e5;
+  --sand: #f6ecdc;
+  --lilac: #e7e3fb;
   --live: #7cc7a0;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -22,6 +27,11 @@
   --color-soft: var(--soft);
   --color-puffin: var(--puffin);
   --color-puffin-soft: var(--puffin-soft);
+  --color-page: var(--page);
+  --color-sky: var(--sky);
+  --color-mint: var(--mint);
+  --color-sand: var(--sand);
+  --color-lilac: var(--lilac);
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
@@ -45,13 +55,13 @@ body {
 }
 
 .display {
-  font-weight: 500;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  letter-spacing: -0.04em;
   line-height: 1;
 }
 .title {
-  font-weight: 500;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.035em;
   line-height: 1.05;
 }
 /* Small beveled badge: soft top light, faint bottom shade, hairline edge. */
@@ -604,20 +614,6 @@ button.pill:active {
   }
 }
 
-/* "Try it here" arrow above the pay box */
-.try-arrow {
-  color: var(--muted);
-  animation: nudge 2.4s var(--ease) infinite;
-}
-@keyframes nudge {
-  0%, 60%, 100% {
-    transform: none;
-  }
-  30% {
-    transform: translateY(2px);
-  }
-}
-
 /* ASCII art: deep blue at the core fading to a pale periwinkle at the edges. */
 .ascii {
   background: radial-gradient(closest-side, #2853c9 0%, #3d65d4 40%, #7b95e2 70%, #c3cff2 100%);
@@ -673,127 +669,53 @@ button.pill:active {
 @keyframes mf-dash { to { stroke-dashoffset: 18; } }
 .mf-note { font-size: 12px; fill: var(--faint); }
 .mf-dest { font-size: 14px; font-weight: 500; fill: var(--ink); }
-.mf-steps { display: grid; grid-template-columns: repeat(2, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+.mf-steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 @media (min-width: 768px) { .mf-steps { margin-top: 32px; grid-template-columns: repeat(4, 1fr); } }
-.mf-steps li { padding: 20px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; }
-.mf-steps b { font-family: var(--font-geist-mono), monospace; font-size: 11px; font-weight: 400; color: var(--puffin); margin-bottom: 10px; }
+.mf-steps li { padding: 22px; border-radius: 24px; background: var(--page); display: flex; flex-direction: column; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; }
+.mf-steps b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: var(--sky); font-size: 12px; font-weight: 600; color: var(--puffin); margin-bottom: 18px; }
 .mf-steps span { margin-top: 4px; font-size: 14px; line-height: 1.5; font-weight: 400; color: var(--muted); letter-spacing: 0; }
 
-/* The hero's flat Puffin-blue panel. A live grid of squares is drawn on top (Lattice.tsx). */
-.panel-blue {
-  position: relative;
-  overflow: hidden;
-  background: var(--puffin);
-  color: #fff;
-}
-.panel-blue ::selection {
-  background: rgba(255, 255, 255, 0.3);
-  color: #fff;
-}
-/* Section chip: hairline edge, soft inner gradient, small mono-ish label */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink);
-  background: linear-gradient(#fcfcfe, #f2f2f2);
-  box-shadow:
-    0 0 0 1px #e6e5e5,
-    0 0 0 3px #fff,
-    0 0 0 4px #e6e5e5,
-    0 2px 4px 3px rgba(10, 10, 11, 0.04);
-}
-.chip-dark {
-  color: #fff;
-  background: linear-gradient(#232326, #18181b);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.14),
-    0 0 0 3px var(--ink),
-    0 0 0 4px rgba(255, 255, 255, 0.1);
-}
-.mono-label {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-/* Squared links, ink or soft. In a layer so utilities (hidden, h-9) can override them. */
+/* Pill links: a soft blue main one and a quiet white one. In a layer so utilities can override them. */
 @layer components {
   .cta {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    height: 40px;
-    padding: 0 14px;
-    border-radius: 6px;
-    font-size: 15px;
-    font-weight: 500;
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     transition:
       transform 0.2s var(--ease),
-      background 0.25s var(--ease);
+      background 0.25s var(--ease),
+      box-shadow 0.25s var(--ease);
   }
   .cta:active {
-    transform: scale(0.98);
+    transform: scale(0.97);
   }
-  .cta-ink {
-    background: var(--ink);
-    color: #fff;
+  .cta-main {
+    background: #c3d2fa;
+    color: #14275e;
   }
-  .cta-ink:hover {
-    background: #2a2a2e;
+  .cta-main:hover {
+    background: #b2c5f8;
   }
-  .cta-soft {
-    background: var(--soft);
-    box-shadow: inset 0 0 0 1px #e6e5e5;
+  .cta-quiet {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 0 0 1px var(--line);
   }
-  .cta-soft:hover {
-    background: #ececee;
+  .cta-quiet:hover {
+    box-shadow: 0 0 0 1px rgba(10, 10, 11, 0.18);
   }
-}
-/* Translucent frame round the pay box, like glass over the blue panel */
-.glass {
-  padding: 8px;
-  border-radius: 40px;
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
-}
-@supports (corner-shape: squircle) {
-  .glass {
-    corner-shape: squircle;
-    border-radius: 68px;
-  }
-}
-/* The big outlined name in the footer, cropped by the rule under it */
-.outline-word {
-  position: relative;
-  margin-top: 56px;
-  font-size: clamp(110px, 27vw, 330px);
-  font-weight: 500;
-  line-height: 0.78;
-  letter-spacing: -0.05em;
-  text-align: center;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
-  user-select: none;
-  overflow: hidden;
 }
 
-/* Safety cells: product UI on a dark dotted surface */
-.sf-sky {
-  position: relative; aspect-ratio: 1 / 1.02; border-radius: 10px; overflow: hidden;
-  display: grid; place-items: center; color: var(--ink);
-  background: #17171a url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><rect x='7' y='7' width='2' height='2' fill='white' fill-opacity='.12'/></svg>");
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-.sf-card { background: #fff; border-radius: 14px; padding: 12px; box-shadow: 0 24px 50px -24px rgba(5, 15, 60, 0.6); }
+.sf-card { background: #fff; color: var(--ink); border-radius: 20px; padding: 12px; box-shadow: 0 20px 40px -24px rgba(20, 30, 70, 0.35); }
 .sf-label { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.sf-field { display: flex; align-items: center; justify-content: space-between; background: var(--soft); border-radius: 8px; padding: 10px 12px; }
+.sf-field { display: flex; align-items: center; justify-content: space-between; background: var(--soft); border-radius: 12px; padding: 10px 12px; }
 .sf-amt { font-size: 17px; font-weight: 500; letter-spacing: -0.02em; }
 .sf-amt em { font-style: normal; font-size: 12px; color: var(--muted); margin-left: 4px; }
 .sf-tick { width: 16px; height: 16px; border-radius: 99px; background: var(--puffin); color: #fff; font-size: 9px; display: grid; place-items: center; }
@@ -803,7 +725,7 @@ button.pill:active {
 .sf-node { flex: none; width: 21px; height: 21px; border-radius: 99px; display: grid; place-items: center; font-size: 10px; font-weight: 600; background: var(--puffin-soft); color: var(--puffin); }
 .sf-warn .sf-node { background: #fdf1dc; color: #b9770e; }
 .sf-back .sf-node { background: var(--puffin); color: #fff; }
-.sf-btn { height: 36px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 500; display: grid; place-items: center; }
+.sf-btn { height: 36px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 500; display: grid; place-items: center; }
 
 @media (prefers-reduced-motion: reduce) {
   *,

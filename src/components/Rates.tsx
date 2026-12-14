@@ -5,7 +5,7 @@ import { Flag } from "./Flag";
 
 type Rate = { symbol: string; country: string; flag: string; iso: string; currency: string; rate: number | null };
 
-// One tile per country, in a ruled row: flag and currency code on top, what $1 buys below.
+// One white tile per country: flag and currency code on top, what $1 buys below.
 export function Rates() {
   const [rates, setRates] = useState<Rate[] | null>(null);
   useEffect(() => {
@@ -16,14 +16,14 @@ export function Rates() {
   }, []);
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 border-t border-l border-line">
+    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 md:gap-3">
       {(rates ?? Array.from({ length: 6 }, () => null)).map((r, i) => (
-        <div key={r?.symbol ?? i} className="border-r border-b border-line p-5 transition-colors duration-200 hover:bg-soft">
+        <div key={r?.symbol ?? i} className="rounded-[24px] bg-white p-5">
           <div className="flex items-center justify-between">
             <Flag iso={r?.iso} size={28} />
-            <span className="font-mono text-[11px] tracking-[0.08em] text-muted">{r?.currency}</span>
+            <span className="text-[13px] font-semibold text-muted">{r?.currency}</span>
           </div>
-          <div className="mt-10 h-[28px] text-[26px] leading-[28px] font-medium tracking-[-0.03em] tabular-nums">
+          <div className="mt-10 h-[28px] text-[26px] leading-[28px] font-semibold tracking-[-0.03em] tabular-nums">
             {r?.rate ? (
               <AnimatedNumber value={r.rate.toLocaleString("en-US", { maximumFractionDigits: r.rate > 100 ? 0 : 2 })} />
             ) : r ? (
@@ -36,7 +36,7 @@ export function Rates() {
             {r ? r.country : <div className="skeleton h-[12px] w-20 my-[4px]" />}
           </div>
           <div className="mt-0.5 text-[12px] text-muted flex items-center gap-1.5">
-            <span className={`size-1.5 ${r?.rate ? "bg-puffin" : "bg-faint"}`} />
+            <span className={`size-1.5 rounded-full ${r?.rate ? "bg-[var(--live)]" : "bg-faint"}`} />
             {r ? (r.rate ? "Live" : "No traders yet") : "Loading"}
           </div>
         </div>
