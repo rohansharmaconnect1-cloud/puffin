@@ -7,7 +7,7 @@
   --faint: #b9b9be;
   --line: rgba(10, 10, 11, 0.08);
   --soft: #f5f5f6;
-  --puffin: #2853c9;
+  --puffin: #426de4;
   --puffin-soft: #e7eefc;
   /* Public pages: a cool off-white page and soft pastel panels */
   --page: #f5f6fa;
@@ -32,7 +32,7 @@
   --color-mint: var(--mint);
   --color-sand: var(--sand);
   --color-lilac: var(--lilac);
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: "Satoshi", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
@@ -55,12 +55,12 @@ body {
 }
 
 .display {
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.04em;
   line-height: 1;
 }
 .title {
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.05;
 }
@@ -614,13 +614,44 @@ button.pill:active {
   }
 }
 
-/* ASCII art: deep blue at the core fading to a pale periwinkle at the edges. */
-.ascii {
-  background: radial-gradient(closest-side, #2853c9 0%, #3d65d4 40%, #7b95e2 70%, #c3cff2 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  opacity: 0.9;
+/* Puffin's living mark (PuffinMark.tsx): leans toward the pointer, the eye follows it, it blinks,
+   and it hops on hover. Inline in headings it also floats gently. */
+.pm {
+  display: inline-block;
+  flex: none;
+  overflow: visible;
+  rotate: var(--tilt, 0deg);
+  transition: rotate 0.6s var(--ease);
+}
+.pm-look {
+  translate: var(--ex, 0px) var(--ey, 0px);
+  transition: translate 0.3s var(--ease);
+}
+.pm-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pm-blink 5.5s infinite;
+}
+@keyframes pm-blink {
+  0%, 92%, 100% { scale: 1 1; }
+  94% { scale: 1 0.1; }
+}
+a:hover .pm,
+.pm:hover {
+  animation: pm-hop 0.7s var(--ease);
+}
+@keyframes pm-hop {
+  35% { translate: 0 -14%; }
+}
+.pm-inline {
+  width: 0.92em;
+  height: 0.92em;
+  margin: 0 0.02em;
+  vertical-align: -0.1em;
+  animation: pm-float 4.5s ease-in-out infinite;
+}
+@keyframes pm-float {
+  50% { translate: 0 -6%; }
 }
 
 .live-dot {
@@ -655,24 +686,17 @@ button.pill:active {
 .mf-line { fill: none; stroke: #e2e5ea; stroke-width: 1.5; }
 .mf-dot { fill: none; stroke: var(--puffin); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0.14 1.2; stroke-dashoffset: 0.14; animation: mf-run 4.5s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
 @keyframes mf-run { 0% { stroke-dashoffset: 0.14; opacity: 0; } 6% { opacity: 1; } 78% { opacity: 1; } 88%, 100% { stroke-dashoffset: -1; opacity: 0; } }
-.mf-card { fill: #fff; stroke: var(--line); stroke-width: 1; filter: drop-shadow(0 6px 16px rgba(10, 10, 11, 0.06)); }
-.mf-title { font-size: 15px; font-weight: 500; fill: var(--ink); letter-spacing: -0.01em; }
-.mf-value { font-size: 13px; fill: var(--muted); }
-.mf-plate { fill: url(#mf-hatch); stroke: rgba(40, 83, 201, 0.18); stroke-width: 1; }
-.mf-hatch { stroke: var(--puffin); stroke-opacity: 0.22; stroke-width: 1; }
-.mf-px { fill: var(--puffin); opacity: 0.12; animation: mf-px 2.4s ease-in-out infinite; }
-@keyframes mf-px { 40% { opacity: 0.8; } }
-.mf-rule { stroke: #e2e5ea; stroke-width: 1; }
-.mf-tick { stroke: #d3d7df; stroke-width: 1; }
-.mf-tag { font-family: var(--font-geist-mono), monospace; font-size: 11px; fill: var(--faint); letter-spacing: 0.04em; text-transform: uppercase; }
+.mf-card { fill: #fff; stroke: rgba(10, 10, 11, 0.1); stroke-width: 1; }
+.mf-title { font-size: 18px; font-weight: 500; fill: var(--ink); letter-spacing: -0.01em; }
+.mf-value { font-size: 15px; fill: var(--muted); }
 .mf-refund { fill: none; stroke: #d3d7df; stroke-width: 1.2; stroke-dasharray: 3 6; stroke-linecap: round; animation: mf-dash 2.4s linear infinite; }
 @keyframes mf-dash { to { stroke-dashoffset: 18; } }
-.mf-note { font-size: 12px; fill: var(--faint); }
-.mf-dest { font-size: 14px; font-weight: 500; fill: var(--ink); }
-.mf-steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-@media (min-width: 768px) { .mf-steps { margin-top: 32px; grid-template-columns: repeat(4, 1fr); } }
-.mf-steps li { padding: 22px; border-radius: 24px; background: var(--page); display: flex; flex-direction: column; font-size: 17px; font-weight: 500; letter-spacing: -0.02em; }
-.mf-steps b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 99px; background: var(--sky); font-size: 12px; font-weight: 600; color: var(--puffin); margin-bottom: 18px; }
+.mf-note { font-size: 14px; fill: var(--faint); }
+.mf-dest { font-size: 16px; font-weight: 500; fill: var(--ink); }
+.mf-steps { margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+@media (min-width: 768px) { .mf-steps { grid-template-columns: repeat(4, 1fr); } }
+.mf-steps li { display: flex; flex-direction: column; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+.mf-steps b { font-size: 13px; font-weight: 500; color: var(--faint); margin-bottom: 6px; }
 .mf-steps span { margin-top: 4px; font-size: 14px; line-height: 1.5; font-weight: 400; color: var(--muted); letter-spacing: 0; }
 
 /* Pill links: a soft blue main one and a quiet white one. In a layer so utilities can override them. */
@@ -698,7 +722,7 @@ button.pill:active {
   }
   .cta-main {
     background: #c3d2fa;
-    color: #14275e;
+    color: var(--ink);
   }
   .cta-main:hover {
     background: #b2c5f8;

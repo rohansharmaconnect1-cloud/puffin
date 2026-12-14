@@ -1,4 +1,5 @@
 import { Flag } from "./Flag";
+import { PuffinMark } from "./PuffinMark";
 import { Reveal } from "./Reveal";
 
 // Three soft cards: a sentence on top, a small piece of Puffin's own UI below.
@@ -28,7 +29,9 @@ export function Safety() {
   return (
     <section id="proof" className="mx-auto max-w-[1200px] px-5 md:px-6 py-16 md:py-24">
       <Reveal className="text-center">
-        <h2 className="title mx-auto max-w-[760px] text-[40px] md:text-[60px]">You can check every payment</h2>
+        <h2 className="title mx-auto max-w-[760px] text-[40px] md:text-[60px]">
+          You can check <PuffinMark className="pm-inline" /> every payment
+        </h2>
         <p className="mx-auto mt-5 max-w-[480px] text-[17px] leading-relaxed text-muted">
           Your money only moves when everything checks out, and every step leaves a public record.
         </p>

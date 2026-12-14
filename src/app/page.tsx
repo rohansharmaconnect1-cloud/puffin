@@ -2,6 +2,7 @@ import { Faq } from "@/components/Faq";
 import { Flag } from "@/components/Flag";
 import { Header, Wordmark } from "@/components/Header";
 import { PayCard } from "@/components/PayCard";
+import { PuffinMark } from "@/components/PuffinMark";
 import { parsePrefill } from "@/lib/prefill";
 import { Rates } from "@/components/Rates";
 import { Reveal } from "@/components/Reveal";
@@ -75,9 +76,17 @@ export default function Home({ searchParams }: PageProps<"/">) {
       {/* How it works */}
       <section id="how" className={`${WRAP} py-16 md:py-24`}>
         <Reveal>
-          <SectionTitle title="One signature, about ten seconds" href="/#send" link="Try it" />
+          <SectionTitle
+            title={
+              <>
+                One signature, <PuffinMark className="pm-inline" /> about ten seconds
+              </>
+            }
+            href="/#send"
+            link="Try it"
+          />
         </Reveal>
-        <Reveal delay={100} className="mt-12 rounded-[36px] bg-white p-5 md:p-10">
+        <Reveal delay={100} className="mx-auto mt-10 max-w-[880px] rounded-[28px] bg-white p-5 md:px-10 md:py-8">
           <MoneyFlow />
         </Reveal>
       </section>
@@ -113,9 +122,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
       <section className={`${WRAP} pt-16 md:pt-24 pb-10`}>
         <Reveal className="text-center">
           <h2 className="display text-[48px] sm:text-[64px] md:text-[84px]">
-            Start with a dollar.
+            Start with a <PuffinMark className="pm-inline" /> dollar.
             <br />
-            <span className="text-puffin">Check every cent.</span>
+            <span className="text-ink/35">Check every cent.</span>
           </h2>
           <p className="mx-auto mt-6 max-w-[420px] text-[18px] leading-relaxed text-muted">
             Payments run from $1 to $25, and every one of them is public.
@@ -157,7 +166,7 @@ const FAQ: [string, string][] = [
 ];
 
 // Centred section heading, with an optional small pill link under it.
-function SectionTitle({ title, href, link }: { title: string; href?: string; link?: string }) {
+function SectionTitle({ title, href, link }: { title: React.ReactNode; href?: string; link?: string }) {
   return (
     <div className="text-center">
       <h2 className="title mx-auto max-w-[760px] text-[40px] md:text-[60px]">{title}</h2>
