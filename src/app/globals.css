@@ -386,6 +386,29 @@ button.pill:active {
   color: var(--muted);
   z-index: 1;
 }
+/* Landing page pay box (PayCard wide): amounts side by side, the address beside the button. */
+@media (min-width: 768px) {
+  .pay-wide .pay-amounts {
+    display: grid;
+    grid-template-columns: 1fr 8px 1fr;
+  }
+  .pay-wide .pay-swap {
+    height: auto;
+  }
+  .pay-wide .pay-swap svg {
+    rotate: -90deg;
+  }
+  .pay-wide .pay-to {
+    display: grid;
+    grid-template-columns: 1fr 240px;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .pay-wide .pay-to > * {
+    margin-top: 0;
+    height: auto;
+  }
+}
 .menu {
   position: absolute;
   right: 0;

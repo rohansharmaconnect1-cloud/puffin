@@ -71,8 +71,8 @@ export default function Home({ searchParams }: PageProps<"/">) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={PHOTO(CITY.saoPaulo)} alt="São Paulo: towers along the Pinheiros river under a blue sky." fetchPriority="high" />
         <div className="g relative py-16 md:py-28 lg:min-h-[88vh] items-center">
-          <div className="col-span-12 lg:col-start-1 lg:col-span-5 flex justify-center lg:justify-start">
-            <Suspense fallback={<PayCard />}>
+          <div className="col-span-12 flex justify-center">
+            <Suspense fallback={<PayCard wide />}>
               <LinkedPayCard searchParams={searchParams} />
             </Suspense>
           </div>
@@ -148,23 +148,23 @@ export default function Home({ searchParams }: PageProps<"/">) {
 
       {/* Rates */}
       <section id="rates" className="g gap-y-10" style={{ paddingTop: "var(--space)" }}>
-        <Reveal className="side flex flex-col gap-6">
-          <h2 className="h2 max-w-[9em]">What one dollar is worth right now.</h2>
-          <p className="max-w-[360px] text-[17px] leading-relaxed text-muted">
+        <Reveal className="col-span-12 lg:col-start-3 lg:col-span-8 flex flex-col items-center gap-6 text-center">
+          <h2 className="h2 max-w-[12em] text-balance">What one dollar is worth right now.</h2>
+          <p className="max-w-[440px] text-[17px] leading-relaxed text-muted">
             Rates come from Textile FX and update every 30 seconds. If nobody is trading a currency, Puffin won&apos;t send until it&apos;s back.
           </p>
         </Reveal>
-        <Reveal delay={100} className="main">
+        <Reveal delay={100} className="col-span-12 lg:col-start-3 lg:col-span-8">
           <Rates />
         </Reveal>
       </section>
 
       {/* Questions */}
       <section id="faq" className="g gap-y-10" style={{ paddingTop: "var(--space)" }}>
-        <Reveal className="side">
-          <h2 className="h2 max-w-[9em]">What people ask before their first payment.</h2>
+        <Reveal className="col-span-12 lg:col-start-3 lg:col-span-8 flex justify-center text-center">
+          <h2 className="h2 max-w-[12em] text-balance">What people ask before their first payment.</h2>
         </Reveal>
-        <Reveal delay={100} className="main">
+        <Reveal delay={100} className="col-span-12 lg:col-start-3 lg:col-span-8">
           <Faq items={FAQ} />
         </Reveal>
       </section>
@@ -256,5 +256,5 @@ function Arrow() {
 // a fresh pay box when the link changes, instead of keeping the previous box's state.
 async function LinkedPayCard({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   const prefill = parsePrefill(await searchParams);
-  return <PayCard key={JSON.stringify(prefill)} prefill={prefill} />;
+  return <PayCard key={JSON.stringify(prefill)} prefill={prefill} wide />;
 }

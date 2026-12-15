@@ -36,7 +36,8 @@ export type PayPrefill = {
 // Sample result for previewing the success screen (?demo=success). Nothing real.
 const DEMO_RESULT: Result = { id: "demo", status: "delivered", received: "27.98" };
 
-export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
+// `wide`: the landing page version, with the fields side by side from tablet width up (.pay-wide in globals.css).
+export function PayCard({ prefill = {}, wide = false }: { prefill?: PayPrefill; wide?: boolean }) {
   const [cfg, setCfg] = useState<SiteConfig | null>(null);
   const [cfgDown, setCfgDown] = useState(false);
   const [amount, setAmount] = useState(prefill.amount ?? "5");
@@ -217,7 +218,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
 
   if (phase === "done" && result && cfg) {
     return (
-      <Shell>
+      <Shell wide={wide}>
         <div className="flex flex-col items-center text-center py-7">
           <svg className="success-mark" width="72" height="72" viewBox="0 0 72 72" aria-hidden>
             <circle className="success-ring" cx="36" cy="36" r="33" />
@@ -273,7 +274,8 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
   }
 
   return (
-    <Shell>
+    <Shell wide={wide}>
+      <div className="pay-amounts">
       {/* You send */}
       <div className={`field ${outOfRange ? "field-error" : ""}`} onClick={() => inputRef.current?.focus()}>
         <div className="field-label">You send</div>
@@ -319,7 +321,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
         )}
       </div>
 
-      <div className="relative h-2">
+      <div className="pay-swap relative h-2">
         <div className="swap-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg></div>
       </div>
 
@@ -374,7 +376,9 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
           )}
         </div>
       </div>
+      </div>
 
+      <div className="pay-to">
       {/* To */}
       <label className="field block mt-2">
         <div className="field-label flex items-center justify-between">
@@ -415,6 +419,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
           <span key={label} className="fade-in">{label}</span>
         </button>
       )}
+      </div>
 
       {phase === "idle" && cfg && (
         <p className="mt-2.5 text-center text-[12px] text-muted">No CELO needed. Puffin covers the network fee.</p>
@@ -433,9 +438,9 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Shell({ children, wide }: { children: React.ReactNode; wide: boolean }) {
   return (
-    <div className="sq card-shadow bg-white text-ink p-2.5 w-full max-w-[440px] text-left" style={{ ["--r" as string]: "32px" }}>
+    <div className={`sq card-shadow bg-white text-ink p-2.5 w-full text-left ${wide ? "pay-wide max-w-[920px]" : "max-w-[440px]"}`} style={{ ["--r" as string]: "32px" }}>
       {children}
     </div>
   );
