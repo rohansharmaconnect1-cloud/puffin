@@ -111,22 +111,24 @@ button:not(.rounded-full):not(.flat),
   mix-blend-mode: normal;
 }
 
-/* Landing page grid (after Halcott & Rowe): 12 columns, .l is the left half, .r the right half */
+/* Landing page grid: 12 columns. Two-sided rows put the text on the right (.side) and the picture, list or
+   form on the left (.main). Dense flow lets the later item fill the first row's left side. */
 .g {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: row dense;
   column-gap: var(--gap);
   padding-inline: var(--pad);
 }
-.l {
-  grid-column: 1 / 6;
+.side {
+  grid-column: 8 / -1;
 }
-.r {
-  grid-column: 7 / -1;
+.main {
+  grid-column: 1 / 7;
 }
 @media (max-width: 860px) {
-  .l,
-  .r {
+  .side,
+  .main {
     grid-column: 1 / -1;
   }
 }

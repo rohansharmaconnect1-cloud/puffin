@@ -35,7 +35,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
 
       {/* Opening: one long sentence on the right half, status and countries on the left */}
       <section className="g pt-32 md:pt-44 pb-14 md:pb-20 gap-y-10">
-        <div className="l flex flex-col justify-between gap-8 md:row-start-1">
+        <div className="side flex flex-col justify-between gap-8 md:row-start-1">
           <p className="rise inline-flex items-center gap-2 text-[15px] text-muted">
             <span className="live-dot" />
             Live on
@@ -51,7 +51,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
             </div>
           </div>
         </div>
-        <div className="r md:row-start-1">
+        <div className="main md:row-start-1">
           <h1 className="rise display text-[36px] sm:text-[48px] xl:text-[64px] max-w-[15em]" style={{ animationDelay: "80ms" }}>
             Pay anyone in Brazil, Mexico, Argentina, Colombia, Nigeria or Indonesia in their own money.
           </h1>
@@ -71,7 +71,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={PHOTO(CITY.saoPaulo)} alt="São Paulo: towers along the Pinheiros river under a blue sky." fetchPriority="high" />
         <div className="g relative py-16 md:py-28 lg:min-h-[88vh] items-center">
-          <div className="col-span-12 lg:col-start-8 lg:col-span-5 flex justify-center lg:justify-end">
+          <div className="col-span-12 lg:col-start-1 lg:col-span-5 flex justify-center lg:justify-start">
             <Suspense fallback={<PayCard />}>
               <LinkedPayCard searchParams={searchParams} />
             </Suspense>
@@ -120,7 +120,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
               Make your link
             </Link>
           </div>
-          <div className="band feather min-h-[460px] grid place-items-center py-10">
+          <div className="band feather md:order-first min-h-[460px] grid place-items-center py-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={PHOTO(CITY.lagos)} alt="" loading="lazy" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -148,23 +148,23 @@ export default function Home({ searchParams }: PageProps<"/">) {
 
       {/* Rates */}
       <section id="rates" className="g gap-y-10" style={{ paddingTop: "var(--space)" }}>
-        <Reveal className="l flex flex-col gap-6">
+        <Reveal className="side flex flex-col gap-6">
           <h2 className="h2 max-w-[9em]">What one dollar is worth right now.</h2>
           <p className="max-w-[360px] text-[17px] leading-relaxed text-muted">
             Rates come from Textile FX and update every 30 seconds. If nobody is trading a currency, Puffin won&apos;t send until it&apos;s back.
           </p>
         </Reveal>
-        <Reveal delay={100} className="r">
+        <Reveal delay={100} className="main">
           <Rates />
         </Reveal>
       </section>
 
       {/* Questions */}
       <section id="faq" className="g gap-y-10" style={{ paddingTop: "var(--space)" }}>
-        <Reveal className="l">
+        <Reveal className="side">
           <h2 className="h2 max-w-[9em]">What people ask before their first payment.</h2>
         </Reveal>
-        <Reveal delay={100} className="r">
+        <Reveal delay={100} className="main">
           <Faq items={FAQ} />
         </Reveal>
       </section>
@@ -189,11 +189,11 @@ export default function Home({ searchParams }: PageProps<"/">) {
       </section>
 
       <footer className="g gap-y-8 py-10 text-[14px] text-muted">
-        <div className="l flex flex-col gap-3">
+        <div className="col-span-12 md:col-span-5 flex flex-col gap-3">
           <Wordmark size={18} />
           <span>Built on Celo · Rates by Textile FX · Agent #{AGENT_ID}</span>
         </div>
-        <nav className="r flex flex-wrap gap-x-7 gap-y-2 md:justify-end md:items-start">
+        <nav className="col-span-12 md:col-start-7 md:col-span-6 flex flex-wrap gap-x-7 gap-y-2 md:justify-end md:items-start">
           {FOOTER.map(([href, label]) => (
             <Link key={href} href={href} className="text-ink hover:text-muted transition-colors duration-200">
               {label}

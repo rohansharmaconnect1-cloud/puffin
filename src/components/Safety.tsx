@@ -19,7 +19,7 @@ function Card({ src, photo, className = "", style }: { src: string; photo: strin
   );
 }
 
-// Desktop: the card stays pinned on the left and fades to the next drawing as each block of text on the right
+// Desktop: the card stays pinned on the right and fades to the next drawing as each block of text on the left
 // reaches the middle of the screen. Phone: each block shows its own card above it.
 export function Safety() {
   const [active, setActive] = useState(0);
@@ -36,7 +36,7 @@ export function Safety() {
 
   return (
     <div className="g">
-      <div className="hidden lg:block lg:col-start-2 lg:col-span-4">
+      <div className="hidden lg:block lg:col-start-8 lg:col-span-4 lg:row-start-1">
         <div className="sticky top-[calc(50vh-min(18vw,220px))] aspect-square max-w-[440px]">
           {ROWS.map(([src, photo], i) => (
             <Card
@@ -50,7 +50,7 @@ export function Safety() {
           ))}
         </div>
       </div>
-      <div className="col-span-12 lg:col-start-8 lg:col-span-4 flex flex-col gap-20 lg:gap-0">
+      <div className="col-span-12 lg:col-start-2 lg:col-span-4 lg:row-start-1 flex flex-col gap-20 lg:gap-0">
         {ROWS.map(([src, photo, title, body, href, cta], i) => (
           <div
             key={title}
