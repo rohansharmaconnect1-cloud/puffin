@@ -135,10 +135,10 @@ export function SpendChart({ payments, now }: { payments: Point[]; now: number }
         </div>
 
         {/* Range switch: one highlight slides between the options */}
-        <div className="relative grid grid-cols-6 p-1 rounded-full bg-soft text-[13px] font-medium" role="tablist" aria-label="Time range">
+        <div className="relative grid grid-cols-6 p-1 bg-soft text-[13px] font-medium" role="tablist" aria-label="Time range">
           <span
             aria-hidden
-            className="absolute top-1 bottom-1 left-1 rounded-full bg-white shadow-[0_0_0_1px_var(--line),0_1px_2px_rgba(10,20,60,0.06)] transition-transform duration-500 ease-[var(--ease)]"
+            className="absolute top-1 bottom-1 left-1 bg-white shadow-[0_0_0_1px_var(--line),0_1px_2px_rgba(10,20,60,0.06)] transition-transform duration-500 ease-[var(--ease)]"
             style={{ width: "calc((100% - 8px) / 6)", transform: `translateX(${RANGES.findIndex((x) => x.key === range) * 100}%)` }}
           />
           {RANGES.map((x) => (
@@ -151,7 +151,7 @@ export function SpendChart({ payments, now }: { payments: Point[]; now: number }
                 setHover(null);
                 setActive(false);
               }}
-              className={`relative h-8 w-11 rounded-full transition-colors duration-300 ${range === x.key ? "text-ink" : "text-muted hover:text-ink"}`}
+              className={`relative h-8 w-11 transition-colors duration-300 ${range === x.key ? "text-ink" : "text-muted hover:text-ink"}`}
             >
               {x.label}
             </button>

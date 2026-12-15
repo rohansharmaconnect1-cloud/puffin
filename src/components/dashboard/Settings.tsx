@@ -84,7 +84,7 @@ function Body({ profile, onClose, onSaved }: { profile: Profile; onClose: () => 
     <div className="p-6 sm:p-7">
       <div className="flex items-center justify-between">
         <h2 className="title text-[24px]">Settings</h2>
-        <button onClick={onClose} aria-label="Close settings" className="size-9 -mr-2 rounded-full grid place-items-center text-muted hover:text-ink hover:bg-soft transition-colors duration-200">
+        <button onClick={onClose} aria-label="Close settings" className="size-9 -mr-2 grid place-items-center text-muted hover:text-ink hover:bg-soft transition-colors duration-200">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
@@ -143,7 +143,7 @@ function Body({ profile, onClose, onSaved }: { profile: Profile; onClose: () => 
         <button
           disabled={!dirty || busy || (!!wallet && !isAddress(wallet))}
           onClick={() => call("/api/account", { method: "PATCH", body: JSON.stringify({ name, country, wallet }) }, "Saved")}
-          className="btn h-11 px-6 rounded-full text-[14px] disabled:bg-soft disabled:text-muted"
+          className="btn h-11 px-6 text-[14px] disabled:bg-soft disabled:text-muted"
         >
           {busy ? "Saving…" : "Save changes"}
         </button>
@@ -198,7 +198,7 @@ function Password() {
               <div className="field-foot">At least 8 characters.</div>
             </label>
             {msg?.kind === "err" && <p className="fade-in px-1 text-[13px] text-[#d14343]">{msg.text}</p>}
-            <button type="submit" disabled={busy || !current || next.length < 8} className="btn h-11 rounded-full text-[14px] disabled:bg-soft disabled:text-muted">
+            <button type="submit" disabled={busy || !current || next.length < 8} className="btn h-11 text-[14px] disabled:bg-soft disabled:text-muted">
               {busy ? "Changing…" : "Change password"}
             </button>
           </form>

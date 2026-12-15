@@ -86,7 +86,7 @@ export function People({ initial }: { initial: Person[] }) {
         <button
           onClick={() => (adding ? close() : setAdding(true))}
           aria-expanded={adding}
-          className="h-8 pl-2 pr-3 -mr-2 rounded-full inline-flex items-center gap-1 text-[14px] text-puffin font-medium hover:bg-puffin-soft transition-colors duration-200"
+          className="h-8 pl-2 pr-3 -mr-2 inline-flex items-center gap-1 text-[14px] text-puffin font-medium hover:bg-puffin-soft transition-colors duration-200"
         >
           <svg
             width="14"
@@ -126,7 +126,7 @@ export function People({ initial }: { initial: Person[] }) {
                     key={c.symbol}
                     type="button"
                     onClick={() => setCurrency(c.symbol)}
-                    className={`h-9 rounded-full flex items-center justify-center gap-1.5 text-[13px] font-medium transition-[background,box-shadow] duration-200 ${
+                    className={`h-9 flex items-center justify-center gap-1.5 text-[13px] font-medium transition-[background,box-shadow] duration-200 ${
                       currency === c.symbol ? "bg-white shadow-[0_0_0_1.5px_var(--puffin)]" : "hover:bg-white/70"
                     }`}
                   >
@@ -136,7 +136,7 @@ export function People({ initial }: { initial: Person[] }) {
               </div>
             </div>
             {error && <p className="fade-in px-1 text-[13px] text-[#d14343]">{error}</p>}
-            <button type="submit" disabled={saving} className="btn h-11 mt-1 rounded-full text-[14px]">
+            <button type="submit" disabled={saving} className="btn h-11 mt-1 text-[14px]">
               {saving ? "Saving…" : "Save wallet"}
             </button>
           </form>
@@ -161,7 +161,7 @@ export function People({ initial }: { initial: Person[] }) {
                   <button
                     onClick={() => remove(p.id)}
                     aria-label={`Remove ${p.name}`}
-                    className="size-8 rounded-full grid place-items-center text-faint opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-ink transition-opacity duration-200"
+                    className="size-8 grid place-items-center text-faint opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-ink transition-opacity duration-200"
                   >
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
                   </button>

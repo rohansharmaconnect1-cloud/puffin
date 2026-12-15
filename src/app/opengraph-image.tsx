@@ -16,7 +16,7 @@ export default async function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 80px",
-          background: "#ffffff",
+          background: "#f5f6fa",
           fontFamily: "sans-serif",
         }}
       >
@@ -28,9 +28,7 @@ export default async function Image() {
           <span style={{ color: "#707076" }}>in their own money.</span>
         </div>
         <div style={{ display: "flex", gap: 14, fontSize: 28, color: "#707076" }}>
-          <span>$5 →</span>
-          <span style={{ color: "#0a0a0b" }}>R$27.98</span>
-          <span>· in about ten seconds · on Celo</span>
+          <span>Brazil · Mexico · Argentina · Colombia · Nigeria · Indonesia</span>
         </div>
       </div>
     ),

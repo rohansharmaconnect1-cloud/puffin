@@ -30,26 +30,26 @@ export function Header() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 px-3 pt-3 md:pt-4">
-      <nav
-        className={`mx-auto max-w-[1200px] h-16 pl-5 pr-2.5 flex items-center gap-1 rounded-full transition-[background,box-shadow] duration-300 ${
-          scrolled ? "bg-white/85 backdrop-blur-xl shadow-[0_0_0_1px_var(--line),0_10px_30px_-18px_rgba(20,30,70,0.35)]" : "bg-white shadow-[0_0_0_1px_var(--line)]"
-        }`}
-      >
-        <Link href="/" aria-label="Puffin home" className="mr-5">
-          <Wordmark size={21} />
+    <header
+      className={`fixed inset-x-0 top-0 z-30 border-b transition-[background,border-color] duration-300 ${
+        scrolled ? "bg-page/90 backdrop-blur-xl border-line" : "bg-page border-transparent"
+      }`}
+    >
+      <nav className="h-16 px-[var(--pad)] flex items-center gap-1">
+        <Link href="/" aria-label="Puffin home" className="mr-8">
+          <Wordmark size={20} />
         </Link>
-        <div className="hidden md:flex items-center text-[15px] font-medium text-muted">
+        <div className="hidden md:flex items-center gap-7 text-[15px] text-muted">
           {LINKS.map(([href, label]) => (
-            <Link key={href} href={href} className="h-10 px-3.5 rounded-full grid place-items-center hover:text-ink hover:bg-soft transition-colors duration-200">
+            <Link key={href} href={href} className="hover:text-ink transition-colors duration-200">
               {label}
             </Link>
           ))}
         </div>
-        <Link href="/signin" className="cta cta-quiet hidden md:inline-flex ml-auto h-11 px-5 text-[15px]">
+        <Link href="/signin" className="hidden md:inline ml-auto mr-6 text-[15px] text-muted hover:text-ink transition-colors duration-200">
           Sign in
         </Link>
-        <Link href="/#send" className="cta cta-main ml-auto md:ml-1.5 h-11 px-5 text-[15px]">
+        <Link href="/#send" className="cta cta-main ml-auto md:ml-0 h-10 px-4 text-[15px]">
           Send money
         </Link>
       </nav>

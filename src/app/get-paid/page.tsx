@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function GetPaidPage() {
   return (
-    <main className="min-h-dvh bg-white">
+    <main className="min-h-dvh bg-page">
       <Header />
       <section className="mx-auto max-w-[1200px] px-6 pt-32 md:pt-40 pb-24 flex flex-col items-center">
         <div className="rise text-center">

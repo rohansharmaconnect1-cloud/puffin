@@ -100,7 +100,7 @@ export function GetPaid() {
                   if (c.code !== code) setAmount("");
                   setCode(c.code);
                 }}
-                className={`h-11 rounded-full flex items-center justify-center gap-2 text-[14px] font-medium transition-[background,box-shadow] duration-200 ${
+                className={`h-11 flex items-center justify-center gap-2 text-[14px] font-medium transition-[background,box-shadow] duration-200 ${
                   code === c.code ? "bg-white shadow-[0_0_0_1.5px_var(--puffin)]" : "hover:bg-white/70"
                 }`}
               >
@@ -154,11 +154,11 @@ export function GetPaid() {
         </div>
         <div className="mt-1 w-full truncate font-mono text-[12px] text-muted">{link || "—"}</div>
         <div className="mt-5 grid grid-cols-2 gap-2 w-full">
-          <button className="btn h-11 rounded-full text-[14px] disabled:opacity-40" disabled={!link} onClick={copy}>
+          <button className="btn h-11 text-[14px] disabled:opacity-40" disabled={!link} onClick={copy}>
             <span key={String(copied)} className="fade-in">{copied ? "Copied" : "Copy link"}</span>
           </button>
           <a
-            className={`h-11 rounded-full text-[14px] font-medium grid place-items-center bg-soft ${link ? "" : "pointer-events-none opacity-40"}`}
+            className={`h-11 text-[14px] font-medium grid place-items-center bg-soft ${link ? "" : "pointer-events-none opacity-40"}`}
             href={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr)}`}
             download="puffin-qr.svg"
           >

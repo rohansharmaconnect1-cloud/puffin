@@ -105,7 +105,7 @@ export default async function Dashboard() {
                             rel="noreferrer"
                             aria-label="View on Celoscan"
                             title="View on Celoscan"
-                            className="size-9 shrink-0 rounded-full grid place-items-center text-faint hover:text-ink hover:bg-soft transition-colors duration-200"
+                            className="size-9 shrink-0 grid place-items-center text-faint hover:text-ink hover:bg-soft transition-colors duration-200"
                           >
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                               <path d="M7 17L17 7M9 7h8v8" />

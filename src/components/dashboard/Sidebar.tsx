@@ -154,7 +154,7 @@ export function Sidebar({ profile }: { profile: Profile }) {
               <SignOutIcon />
               {leaving ? "…" : "Sign out"}
             </button>
-            <button onClick={openSettings} aria-label="Open settings" className="nav-item p-1 rounded-full">
+            <button onClick={openSettings} aria-label="Open settings" className="nav-item p-1">
               <Avatar name={profile.name} src={profile.avatarUrl} country={profile.country} size={32} />
             </button>
           </div>

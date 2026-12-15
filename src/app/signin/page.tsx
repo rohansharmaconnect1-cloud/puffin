@@ -13,7 +13,7 @@ export const instant = false;
 export default async function SignInPage() {
   if (await getSessionUser()) redirect("/dashboard");
   return (
-    <main className="min-h-dvh bg-white grid place-items-center px-5 py-16">
+    <main className="min-h-dvh bg-page grid place-items-center px-5 py-16">
       <div className="rise w-full flex flex-col items-center">
         <Link href="/" aria-label="Puffin home">
           <Wordmark size={26} />

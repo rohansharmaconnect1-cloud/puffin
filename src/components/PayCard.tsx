@@ -209,7 +209,9 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
           ? `Converting to ${meta?.currency}…`
           : outOfRange
             ? `Enter $${min} to $${max}`
-            : !account
+            : cfgDown
+              ? "Sending is paused right now"
+              : !account
               ? "Connect wallet"
               : blocker ?? `Send $${fmt(usd)}`;
 
@@ -298,7 +300,7 @@ export function PayCard({ prefill = {} }: { prefill?: PayPrefill }) {
             />
           </div>
           <div className="pill shrink-0">
-            <span className="size-6 rounded-full bg-[#26A17B] text-white text-[12px] grid place-items-center font-semibold">₮</span>
+            <span className="size-6 rounded-full bg-[#26A17B] text-white text-[12px] grid place-items-center font-medium">₮</span>
             USD₮
           </div>
         </div>

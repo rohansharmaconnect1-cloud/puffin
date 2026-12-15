@@ -23,7 +23,7 @@ export default async function ProofPage() {
   const countries = new Set(payouts.map((p) => TOKENS[p.currency].country)).size;
 
   return (
-    <main className="min-h-dvh bg-white">
+    <main className="min-h-dvh bg-page">
       <Header />
       <section className="mx-auto max-w-[920px] px-6 pt-32 md:pt-40 pb-24">
         <div className="rise">

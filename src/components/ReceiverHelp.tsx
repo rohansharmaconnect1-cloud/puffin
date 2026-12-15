@@ -47,7 +47,7 @@ export function ReceiverHelp({ token, symbol, decimals, currency }: { token: str
       <p className="mt-1 text-[13px] text-muted leading-relaxed">
         The {currency} is already in your wallet on the Celo network. Some wallet apps only show it after you add the token.
       </p>
-      <button type="button" onClick={addToWallet} disabled={state === "busy"} className="btn mt-4 h-11 w-full rounded-full text-[14px]">
+      <button type="button" onClick={addToWallet} disabled={state === "busy"} className="btn mt-4 h-11 w-full text-[14px]">
         <span key={state} className="fade-in">
           {state === "busy" ? "Check your wallet…" : state === "done" ? `${symbol} added to your wallet ✓` : `Show ${symbol} in my wallet`}
         </span>
