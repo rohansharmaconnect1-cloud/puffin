@@ -6,7 +6,8 @@ import { PuffinMark } from "@/components/PuffinMark";
 import { parsePrefill } from "@/lib/prefill";
 import { Rates } from "@/components/Rates";
 import { Reveal } from "@/components/Reveal";
-import { CITY, Safety, city } from "@/components/Safety";
+import { Safety } from "@/components/Safety";
+import { CITY, city } from "@/lib/city";
 import { Suspense } from "react";
 import Link from "next/link";
 
